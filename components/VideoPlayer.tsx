@@ -6,16 +6,31 @@ import { drivePreview, driveUrl } from '@/lib/data';
 import { isFramed } from '@/lib/links';
 import { brand, fonts } from '@/lib/theme';
 
-// Web (own site): plays in Drive's embedded player, tap to load. Inside the Claude preview, outside players
-// are blocked, so the tile opens the video in Drive in a new tab. Phones: opens the video, until Vimeo + WebView.
-export function VideoPlayer({ driveId, title }: { driveId: string; title: string }) {
-  const [on, setOn] = useState(false);
-  const embed = Platform.OS === 'web' && !isFramed();
+// Where a video plays:
+// - videoFile (a compressed copy hosted with the web app): plays inline in a <video> on web, including the preview.
+// - otherwise on web, on the app's own site: Drive's embedded player.
+// - inside the Claude preview (outside players blocked) or on phones: opens the video in Drive.
+// Production plan: Vimeo, played inline on every device.
+const fileUrl = (file: string) => {
+  const base = (globalThis as { __RSF_BASE?: string }).__RSF_BASE ?? globalThis.location?.href ?? '';
+  try {
+    return new URL(file, base).href;
+  } catch {
+    return file;
+  }
+};
 
-  if (embed && on) {
+export function VideoPlayer({ driveId, title, file }: { driveId: string; title: string; file?: string }) {
+  const [on, setOn] = useState(false);
+  const web = Platform.OS === 'web';
+  const inline = web && (!!file || !isFramed());
+
+  if (inline && on) {
     return (
       <View style={{ aspectRatio: 16 / 9, borderRadius: 14, overflow: 'hidden', backgroundColor: '#000', marginBottom: 6 }}>
-        {createElement('iframe', { src: drivePreview(driveId), title, allow: 'autoplay; fullscreen', allowFullScreen: true, style: { width: '100%', height: '100%', border: 0 } })}
+        {file
+          ? createElement('video', { src: fileUrl(file), controls: true, autoPlay: true, playsInline: true, title, style: { width: '100%', height: '100%', backgroundColor: '#000' } })
+          : createElement('iframe', { src: drivePreview(driveId), title, allow: 'autoplay; fullscreen', allowFullScreen: true, style: { width: '100%', height: '100%', border: 0 } })}
       </View>
     );
   }
@@ -32,7 +47,7 @@ export function VideoPlayer({ driveId, title }: { driveId: string; title: string
 
   return (
     <View style={{ marginBottom: 6 }}>
-      {embed ? (
+      {inline ? (
         <Pressable onPress={() => setOn(true)} accessibilityRole="button" accessibilityLabel={`Play ${title} video`}>
           {tile}
         </Pressable>
@@ -48,7 +63,7 @@ export function VideoPlayer({ driveId, title }: { driveId: string; title: string
 export function OpenInDrive({ driveId }: { driveId: string }) {
   return (
     <ExtLink url={driveUrl(driveId)} label="Open video in Google Drive" style={{ alignSelf: 'flex-end', paddingVertical: 4, marginBottom: 10 }}>
-      <Text style={{ fontFamily: fonts.body, fontSize: 13, color: '#A9AAA5', textAlign: 'right' }}>{isFramed() ? 'Opens in Google Drive ↗' : 'Open in Google Drive ↗'}</Text>
+      <Text style={{ fontFamily: fonts.body, fontSize: 13, color: '#A9AAA5', textAlign: 'right' }}>Open in Google Drive ↗</Text>
     </ExtLink>
   );
 }

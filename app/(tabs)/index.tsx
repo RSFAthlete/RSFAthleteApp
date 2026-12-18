@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { openLink } from '@/lib/links';
 import { BigButton, DotGrid, MonoLabel, Panel, Pill, Ring, RosterRow, Stat } from '@/components/athletes';
 import { ParentHome } from '@/components/parent';
+import { VideoPlayer } from '@/components/VideoPlayer';
 import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { driveUrl, introVideos, modules, sampleJournal } from '@/lib/data';
 import { levelFor } from '@/lib/rewards';
@@ -147,16 +148,20 @@ function AthleteHome() {
       </Panel>
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 18, marginBottom: 10 }}>Start here</Text>
-      {introVideos.map((v) => (
-        <Panel key={v.title} onPress={() => openLink(driveUrl(v.driveVideoId))}>
-          <Row>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: brand.black }}>▶</Text>
-            </View>
-            <T kind="strong" style={{ flex: 1 }}>{v.title}</T>
-          </Row>
-        </Panel>
-      ))}
+      {introVideos.map((v) =>
+        v.videoFile ? (
+          <VideoPlayer key={v.title} driveId={v.driveVideoId} file={v.videoFile} title={v.title} />
+        ) : (
+          <Panel key={v.title} onPress={() => openLink(driveUrl(v.driveVideoId))}>
+            <Row>
+              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: brand.black }}>▶</Text>
+              </View>
+              <T kind="strong" style={{ flex: 1 }}>{v.title}</T>
+            </Row>
+          </Panel>
+        ),
+      )}
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 12, marginBottom: 10 }}>Journal</Text>
       {sampleJournal.map((j) => (

@@ -9,6 +9,7 @@ export type Module = {
   summary: string; // the module's success line, from the worksheets
   driveVideoId: string;
   vimeoId?: string;
+  videoFile?: string; // compressed copy hosted next to the web app (videos/...), plays inline on web
   pdfUrl?: string;
   podcastUrl?: string;
 };
@@ -18,15 +19,15 @@ export const modules: Module[] = [
   { id: 2, title: 'Cue Training', summary: 'One cue. Every rep.', driveVideoId: '1nK4MOySAzDowl0PPSS64-GGmbxhaTzrN' },
   { id: 3, title: 'Confidence Through Preparation', summary: 'I did the work. I trust it.', driveVideoId: '1v0S6Er3-G5KWZ01cT-4hrnhth9Qskzls' },
   { id: 4, title: 'Game Speed Breath', summary: 'Breathe first, then play.', driveVideoId: '1BcuaeBfA-uqUO2EXqhn3iTZEWw6WXkEA' },
-  { id: 5, title: 'Mental Workout', summary: 'What I picture, I play.', driveVideoId: '1wlWqsPsz7YLsuPPwlVVVAQAjyh-Hg4mx' },
+  { id: 5, title: 'Mental Workout', summary: 'What I picture, I play.', driveVideoId: '1wlWqsPsz7YLsuPPwlVVVAQAjyh-Hg4mx', videoFile: 'videos/module-5.mp4' },
   { id: 6, title: 'Goal Setting', summary: 'Win the day. Stack the days.', driveVideoId: '1JJBJMXdheab23rL8b5Kya07nLf0JOwmZ' },
   { id: 7, title: 'One Improvement', summary: 'Mistakes teach me. I find the fix.', driveVideoId: '1h_C-cCKSrxddARHgc7BvAF-pOikfQks_' },
   { id: 8, title: 'Self Talk', summary: 'I am the player I say I am.', driveVideoId: '1gmNw12Hr7LkkfRdMNrhcmw4mV_A7Bhnc' },
 ];
 
-export const introVideos = [
+export const introVideos: { title: string; driveVideoId: string; videoFile?: string }[] = [
+  { title: 'Introduction', driveVideoId: '16UOL11bN0m5yru078_hhTD1n4D5vyEbM', videoFile: 'videos/intro.mp4' },
   { title: 'Welcome to RSF Athlete', driveVideoId: '1nI3ZedXiCWkO8rDfwMZc-sQAaaSaWiGC' },
-  { title: 'Introduction', driveVideoId: '16UOL11bN0m5yru078_hhTD1n4D5vyEbM' },
 ];
 
 export const driveUrl = (id: string) => `https://drive.google.com/file/d/${id}/view`;

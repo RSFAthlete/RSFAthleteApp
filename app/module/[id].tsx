@@ -36,7 +36,7 @@ export default function ModuleScreen() {
         </View>
       ) : null}
 
-      <VideoPlayer driveId={m.driveVideoId} title={`Module ${m.id}: ${m.title}`} />
+      <VideoPlayer driveId={m.driveVideoId} file={m.videoFile} title={`Module ${m.id}: ${m.title}`} />
       <OpenInDrive driveId={m.driveVideoId} />
 
       <View style={s.media}>
