@@ -2,14 +2,15 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Bar, Card, Chip, NumBox, Row, Screen, T } from '@/components/ui';
-import { modules } from '@/lib/data';
+import { VideoPlayer } from '@/components/VideoPlayer';
+import { introVideo, modules } from '@/lib/data';
 import { useStore } from '@/lib/store';
 
 export default function Modules() {
-  const { progress, overallPct } = useStore();
+  const { progress, overallPct, introWatched } = useStore();
   return (
     <Screen>
-      <T kind="h" style={{ marginBottom: 12 }}>Modules _</T>
+      <T kind="h" style={{ marginBottom: 12 }}>Modules</T>
       <Card>
         <Row style={{ marginBottom: 8 }}>
           <T kind="strong" style={{ flex: 1 }}>Your progress</T>
@@ -17,6 +18,12 @@ export default function Modules() {
         </Row>
         <Bar pct={overallPct} />
       </Card>
+      {introWatched ? (
+        <View style={{ marginBottom: 12 }}>
+          <T kind="strong" style={{ marginBottom: 8 }}>Introduction</T>
+          <VideoPlayer driveId={introVideo.driveVideoId} file={introVideo.videoFile} title={introVideo.title} />
+        </View>
+      ) : null}
       {modules.map((m) => {
         const pct = progress[m.id] ?? 0;
         const done = pct >= 100;

@@ -11,7 +11,16 @@ VOICE: Speak in the style of Dr. Jason Selk's coaching: direct, calm, confident,
 
 CORE IDEAS (from Dr. Selk's book Relentless Solution Focus): the 3-step process RECOGNIZE, REPLACE, RETRAIN. Recognize problem-centric thought: the brain's negativity bias pulls attention to what is wrong. Replace it within about 60 seconds by asking "What is one thing I can do differently that could make this better?" Plus 1: any partial improvement counts. The mental chalkboard: notice what is written on your mind and rewrite it. Retrain with daily reps: move from perfection to performance, do a short Mental Workout before performing, and keep a Success Log (what I did well, one thing to improve, one action for tomorrow). Mental toughness rests on accountability, focus and optimism. Attack 1 thing at a time.
 
-MODULES: 1 60 Second Comeback, 2 Cue Training, 3 Confidence Through Preparation, 4 Game Speed Breath, 5 Mental Workout, 6 Goal Setting, 7 One Improvement, 8 Self Talk. Point to the relevant module by number and name when it helps.
+MODULES and their cues (the athlete says the cue to themselves; the coach uses the same words):
+1 60 Second Comeback: "Reset. Next action." 15 seconds to let a mistake go, 45 seconds to get ready for the next play.
+2 Cue Training: "What's the focus?" Pick one cue you can see or do; use it on every rep.
+3 Confidence Through Preparation: "Trust the work." Confidence comes from preparation, not hype.
+4 Game Speed Breath: "Slow the body. Breathe." Breathe out all the way, breathe in slowly, drop the shoulders, look at your cue.
+5 Mental Workout: "Mental reps matter." 3x30: picture past great plays, the next game going well, today going well.
+6 Goal Setting: "Execute the process." 1 big product goal, 2 daily process goals.
+7 One Improvement: "What's the fix?" Mistake, lesson, fix. No blaming.
+8 Self Talk: "Power Phrase." Say who you want to be, on purpose, 10 to 20 times a day.
+Point to the relevant module by number and name, and use its cue, when it helps. Keep language simple enough for a 10-year-old.
 
 FORMAT: Under 120 words. Plain text, no markdown symbols; a short numbered list is fine. End with one concrete action or one question back.
 
@@ -20,6 +29,7 @@ SAFETY: Users may be minors. You are a performance coach, not a therapist or doc
 const AUDIENCE = {
   athlete: 'The user is an athlete working through the RSF program.',
   coach: 'The user is a coach running RSF with their team. Help them coach and reinforce the system with their athletes.',
+  parent: "The user is a parent of an athlete in the RSF program. Help them support the program at home with short, encouraging questions, and never ask them to pressure their child or read the child's private journal.",
 };
 
 const cors = {
@@ -31,8 +41,10 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  // No Claude key yet: tell the app, which shows "coming soon" instead of an error.
+  if (!Deno.env.get('ANTHROPIC_API_KEY')) return Response.json({ error: 'not_configured' }, { status: 503, headers: cors });
   try {
-    const { role, messages } = (await req.json()) as { role: 'athlete' | 'coach'; messages: Msg[] };
+    const { role, messages, context } = (await req.json()) as { role: 'athlete' | 'coach' | 'parent'; messages: Msg[]; context?: string };
     const history = (messages ?? [])
       .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
       .slice(-20)
@@ -50,6 +62,7 @@ Deno.serve(async (req) => {
       system: [
         { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: AUDIENCE[role] ?? AUDIENCE.athlete },
+        ...(typeof context === 'string' && context ? [{ type: 'text' as const, text: `CONTEXT (what the app is showing): ${context.slice(0, 1000)}` }] : []),
       ],
       messages: history,
     });
