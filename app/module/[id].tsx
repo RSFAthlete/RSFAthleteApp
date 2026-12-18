@@ -5,7 +5,7 @@ import { openLink } from '@/lib/links';
 import { Button, Card, Chip, Screen, T, usePalette } from '@/components/ui';
 import { OpenInDrive, VideoPlayer } from '@/components/VideoPlayer';
 import { WorksheetForm } from '@/components/WorksheetForm';
-import { modules, videoUrl, worksheetsPdf } from '@/lib/data';
+import { modules, worksheetsPdf } from '@/lib/data';
 import { worksheets } from '@/lib/worksheets';
 import { useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
@@ -39,7 +39,6 @@ export default function ModuleScreen() {
       <OpenInDrive driveId={m.driveVideoId} />
 
       <View style={s.media}>
-        <Tile label="Video" meta="Watch" onPress={() => openLink(videoUrl(m))} border={p.line} bg={p.card} />
         <Tile label="Podcast" meta="Soon" onPress={() => (m.podcastUrl ? openLink(m.podcastUrl) : soon('Podcast'))} border={p.line} bg={p.card} />
         <Tile label="PDF" meta="Worksheet" onPress={() => openLink(m.pdfUrl ?? worksheetsPdf)} border={p.line} bg={p.card} />
       </View>

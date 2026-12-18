@@ -2,14 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { openLink } from '@/lib/links';
 import { BigButton, DotGrid, MonoLabel, Panel, Pill, Ring, RosterRow, Stat } from '@/components/athletes';
 import { BriefingChat } from '@/components/BriefingChat';
 import { ParentHome } from '@/components/parent';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { WeatherCard } from '@/components/WeatherCard';
 import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
-import { introVideo, modules, sampleJournal } from '@/lib/data';
+import { introVideo, modules } from '@/lib/data';
 import { levelFor } from '@/lib/rewards';
 import { dayKey, useStore } from '@/lib/store';
 import { byNeed, coachNotes, finishedModule, roster, seats, seatTotal, team, teamEffort } from '@/lib/team';
@@ -24,9 +23,13 @@ export default function Home() {
 
 function AthleteHome() {
   const p = usePalette();
-  const { name, progress, doneCount, overallPct, checkIns, todayDone, toggleTask, streak, xp, workouts, plan, introWatched, setIntroWatched } = useStore();
+  const { name, progress, doneCount, overallPct, checkIns, todayDone, toggleTask, streak, xp, workouts, plan, introWatched, setIntroWatched, journal, entries } = useStore();
   const next = modules.find((m) => (progress[m.id] ?? 0) < 100) ?? modules[modules.length - 1];
   const ws = worksheets[next.id];
+  const seasonGoal = (() => {
+    const e = entries.find((x) => x.module === 6 && typeof x.values.big === 'string' && x.values.big.trim());
+    return e ? (e.values.big as string).trim() : '';
+  })();
   const first = (name || 'Jordan Miles').split(' ')[0];
   const now = new Date();
   const hour = now.getHours();
@@ -166,14 +169,18 @@ function AthleteHome() {
 
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 12, marginBottom: 10 }}>Journal</Text>
-      {sampleJournal.map((j) => (
-        <Panel key={j.title} onPress={() => openLink(j.url)}>
+      {[
+        { title: 'Daily reflection', sub: journal[dayKey()]?.trim() ? 'Written today ✓' : "Today's prompt is waiting", go: () => router.push('/journal') },
+        { title: `Week ${next.id} cue: "${ws.cue}"`, sub: `${ws.worksheet} · Module ${next.id}`, go: () => router.push(`/module/${next.id}`) },
+        { title: 'Season goals', sub: seasonGoal ? `"${seasonGoal}"` : 'Set your 1 big goal and 2 daily goals', go: () => router.push('/module/6') },
+      ].map((j) => (
+        <Panel key={j.title} onPress={j.go}>
           <Row>
             <View style={{ flex: 1 }}>
               <T kind="strong">{j.title}</T>
-              <T kind="mute">{j.kind}</T>
+              <T kind="mute">{j.sub}</T>
             </View>
-            <Text style={{ fontSize: 18, color: p.mute }}>↗</Text>
+            <Text style={{ fontSize: 18, color: p.mute }}>›</Text>
           </Row>
         </Panel>
       ))}

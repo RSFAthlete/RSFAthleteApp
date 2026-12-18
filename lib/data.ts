@@ -51,12 +51,6 @@ export const sampleSchedule = [
   { day: 'Sat', time: '10:00 AM', title: 'Game vs. Eastside', place: 'Away' },
 ];
 
-export const sampleJournal = [
-  { title: 'Daily reflection', kind: 'Google Doc', url: 'https://docs.google.com' },
-  { title: 'Week 2 cue journal', kind: 'Notion page', url: 'https://notion.so' },
-  { title: 'Season goals', kind: 'Google Doc', url: 'https://docs.google.com' },
-];
-
 export const toolkit: { title: string; meta: string; url?: string }[] = [
   { title: 'RSF Athlete Coaches Toolkit', meta: 'PDF', url: coachesToolkitPdf },
   { title: 'Athlete worksheets, all 8 modules', meta: 'PDF', url: worksheetsPdf },
