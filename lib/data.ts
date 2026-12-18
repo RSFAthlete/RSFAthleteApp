@@ -4,7 +4,7 @@
 export type Module = {
   id: number;
   title: string;
-  summary: string; // placeholder one-liners until the official descriptions are provided
+  summary: string; // the module's success line, from the worksheets
   driveVideoId: string;
   vimeoId?: string;
   pdfUrl?: string;
@@ -12,14 +12,14 @@ export type Module = {
 };
 
 export const modules: Module[] = [
-  { id: 1, title: '60 Second Comeback', summary: 'Reset fast after a mistake.', driveVideoId: '1j7JgIn2-osuAbGDN-4i9Koe-A3oL0OMd' },
-  { id: 2, title: 'Cue Training', summary: 'Pick the cue that locks you in.', driveVideoId: '1GnBjdqlEX80HP449qqs8WbVVzJggCJFg' },
-  { id: 3, title: 'Confidence Through Preparation', summary: 'Confidence is built before the game.', driveVideoId: '10xGJOpau7fsouc1wHPl_XsDuAHrbZRHE' },
-  { id: 4, title: 'Game Speed Breath', summary: 'Control your body at game speed.', driveVideoId: '1njNz-LX2L-oKLoVTQ1cn9bErliokeO8q' },
-  { id: 5, title: 'Mental Workout', summary: 'Daily reps for the mind.', driveVideoId: '17pFvTXQ4dIB6d3upm7Kt9hawYqtb-b1u' },
-  { id: 6, title: 'Goal Setting', summary: 'Process goals that drive results.', driveVideoId: '1bHDAWAIOK9m_FKyCJaZCuMLkI4QswGhT' },
-  { id: 7, title: 'One Improvement', summary: 'Attack one thing at a time.', driveVideoId: '1h_C-cCKSrxddARHgc7BvAF-pOikfQks_' },
-  { id: 8, title: 'Self Talk', summary: 'Win the conversation in your head.', driveVideoId: '1gmNw12Hr7LkkfRdMNrhcmw4mV_A7Bhnc' },
+  { id: 1, title: '60 Second Comeback', summary: 'I bounce back in seconds.', driveVideoId: '1j7JgIn2-osuAbGDN-4i9Koe-A3oL0OMd' },
+  { id: 2, title: 'Cue Training', summary: 'One cue. Every rep.', driveVideoId: '1GnBjdqlEX80HP449qqs8WbVVzJggCJFg' },
+  { id: 3, title: 'Confidence Through Preparation', summary: 'I did the work. I trust it.', driveVideoId: '10xGJOpau7fsouc1wHPl_XsDuAHrbZRHE' },
+  { id: 4, title: 'Game Speed Breath', summary: 'Breathe first, then play.', driveVideoId: '1njNz-LX2L-oKLoVTQ1cn9bErliokeO8q' },
+  { id: 5, title: 'Mental Workout', summary: 'What I picture, I play.', driveVideoId: '17pFvTXQ4dIB6d3upm7Kt9hawYqtb-b1u' },
+  { id: 6, title: 'Goal Setting', summary: 'Win the day. Stack the days.', driveVideoId: '1bHDAWAIOK9m_FKyCJaZCuMLkI4QswGhT' },
+  { id: 7, title: 'One Improvement', summary: 'Mistakes teach me. I find the fix.', driveVideoId: '1h_C-cCKSrxddARHgc7BvAF-pOikfQks_' },
+  { id: 8, title: 'Self Talk', summary: 'I am the player I say I am.', driveVideoId: '1gmNw12Hr7LkkfRdMNrhcmw4mV_A7Bhnc' },
 ];
 
 export const introVideos = [
