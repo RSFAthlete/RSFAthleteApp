@@ -19,6 +19,8 @@ export default function Partner() {
   const [background, setBackground] = useState('');
   const [applied, setApplied] = useState(false);
   const [bought, setBought] = useState(false);
+  const [teams, setTeams] = useState(sample.teams);
+  const [newTeam, setNewTeam] = useState('');
   const charge = Math.max(0, parseInt(price.replace(/\D/g, ''), 10) || 0);
   const margin = charge - SEAT_PRICE;
   const open = sample.seatsBought - sample.seatsUsed;
@@ -46,6 +48,31 @@ export default function Partner() {
             <Stat label="Open seats" value={String(open)} />
             <Stat label="Certified" value="✓" />
           </Row>
+          <Panel>
+            <MonoLabel style={{ marginBottom: 8 }}>Your teams · one seat pool</MonoLabel>
+            {teams.map((t) => (
+              <Row key={t.name} style={{ marginBottom: 6 }}>
+                <View style={{ flex: 1 }}>
+                  <T kind="strong" style={{ fontSize: 15 }}>{t.name}</T>
+                  <T kind="mute" style={{ fontSize: 12 }}>{t.sport}</T>
+                </View>
+                <T kind="mute" style={{ fontSize: 13 }}>{t.athletes ? `${t.athletes} athletes` : 'Code sent'}</T>
+              </Row>
+            ))}
+            <Row style={{ marginTop: 6 }}>
+              <Input value={newTeam} onChangeText={setNewTeam} placeholder="Team name, e.g. Eastside 15U" accessibilityLabel="New team name" style={{ borderRadius: 14 }} />
+              <BigButton
+                title="Enroll"
+                onPress={() => {
+                  if (!newTeam.trim()) return;
+                  setTeams([...teams, { name: newTeam.trim(), sport: 'New team · its own join code', athletes: 0 }]);
+                  setNewTeam('');
+                }}
+                style={{ paddingHorizontal: 18 }}
+              />
+            </Row>
+            <T kind="mute" style={{ fontSize: 12, marginTop: 6 }}>Each team gets its own join code and roster. Seats come from your pool.</T>
+          </Panel>
           <Panel>
             <Row>
               <View style={{ flex: 1 }}>

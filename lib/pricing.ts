@@ -47,6 +47,12 @@ export const partner = {
   seatsBought: 50,
   seatsUsed: 31,
   clientPrice: 399, // what the partner charges for their own 8-week program with RSF included
+  // Teams the partner has enrolled; all share one seat pool.
+  teams: [
+    { name: 'Westside FC U14', sport: 'Soccer', athletes: 14 },
+    { name: 'Lakeview 16U Volleyball', sport: 'Volleyball', athletes: 11 },
+    { name: 'Private clients', sport: 'Mixed', athletes: 6 },
+  ],
 };
 
 // Sample fundraiser activity for the demo coach (Varsity Soccer, code VSOC24).

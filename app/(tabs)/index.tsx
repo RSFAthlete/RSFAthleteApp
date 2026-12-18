@@ -11,7 +11,7 @@ import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { introVideo, modules } from '@/lib/data';
 import { levelFor } from '@/lib/rewards';
 import { dayKey, useStore } from '@/lib/store';
-import { BLOCK_PRICE, BLOCK_SEATS, money, partner } from '@/lib/pricing';
+import { BLOCK_PRICE, BLOCK_SEATS, money, partner, TEAM_MIN } from '@/lib/pricing';
 import { byNeed, coachNotes, finishedModule, roster, seats, seatTotal, team, teamEffort } from '@/lib/team';
 import { brand, fonts } from '@/lib/theme';
 import { describe, useWeather } from '@/lib/weather';
@@ -219,6 +219,30 @@ function CoachHome() {
         <Stat label="Check-ins" value={String(checkIns)} of={String(roster.length * 7)} />
       </Row>
 
+      {isPartner ? (
+        <Panel onPress={() => router.push('/partner')}>
+          <Row style={{ marginBottom: 8 }}>
+            <MonoLabel color={brand.volt} style={{ flex: 1 }}>{`Your teams · ${partner.seatsUsed} of ${partner.seatsBought} seats`}</MonoLabel>
+            <T style={{ color: brand.orange, fontSize: 14 }}>{'Enroll a team  ›'}</T>
+          </Row>
+          {partner.teams.map((t) => (
+            <Row key={t.name} style={{ marginBottom: 4 }}>
+              <T style={{ flex: 1, fontSize: 15 }}>{t.name}</T>
+              <T kind="mute" style={{ fontSize: 13 }}>{`${t.athletes} athletes`}</T>
+            </Row>
+          ))}
+        </Panel>
+      ) : (
+        <Panel tone="alert" onPress={() => router.push('/org')}>
+          <MonoLabel color={brand.orange}>Clubs, facilities and multi-team programs</MonoLabel>
+          <T kind="strong" style={{ fontSize: 19, marginTop: 4 }}>{'Bring RSF to every team you run  ›'}</T>
+          <T kind="mute" style={{ fontSize: 13, marginTop: 2 }}>{`${BLOCK_SEATS} seats for ${money(BLOCK_PRICE)}, one seat pool shared across all your teams.`}</T>
+          <Pressable onPress={() => router.push('/partner')} accessibilityRole="button" style={{ marginTop: 10, alignSelf: 'flex-start' }}>
+            <T style={{ color: brand.orange, fontSize: 14 }}>{'Mental performance coach? Become a partner  ›'}</T>
+          </Pressable>
+        </Panel>
+      )}
+
       <Panel style={{ borderColor: p.line }}>
         <Row>
           <View style={{ flex: 1 }}>
@@ -270,29 +294,8 @@ function CoachHome() {
       ))}
       <Button title={`See all ${roster.length} ${isPartner ? 'clients' : 'athletes'}`} variant="ghost" onPress={() => router.push('/athletes')} style={{ borderRadius: 14 }} />
       <Button title={isPartner ? `Client access · ${partner.seatsUsed} of ${partner.seatsBought} seats used` : `Team access · ${seats.filter((x) => x.status === 'Active').length} of ${seatTotal} seats active`} variant="ghost" onPress={() => router.push('/seats')} style={{ borderRadius: 14, marginTop: 8 }} />
-      {isPartner ? (
-        <Panel onPress={() => router.push('/partner')} style={{ marginTop: 8, marginBottom: 0 }}>
-          <Row>
-            <View style={{ flex: 1 }}>
-              <MonoLabel color={brand.volt}>RSF Certified Coach</MonoLabel>
-              <T kind="strong" style={{ marginTop: 4 }}>{'Partner account  ›'}</T>
-              <T kind="mute" style={{ fontSize: 12 }}>{`${partner.seatsBought - partner.seatsUsed} open seats · next ${BLOCK_SEATS} for ${money(BLOCK_PRICE)}`}</T>
-            </View>
-          </Row>
-        </Panel>
-      ) : (
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-          <Panel onPress={() => router.push('/org')} style={{ flex: 1, marginBottom: 0 }}>
-            <MonoLabel color={brand.orange}>Wholesale</MonoLabel>
-            <T kind="strong" style={{ marginTop: 4 }}>{'Buy seats  ›'}</T>
-            <T kind="mute" style={{ fontSize: 12 }}>{`${BLOCK_SEATS} seats for ${money(BLOCK_PRICE)}`}</T>
-          </Panel>
-          <Panel onPress={() => router.push('/fundraiser')} style={{ flex: 1, marginBottom: 0 }}>
-            <MonoLabel color={brand.volt}>Team discount</MonoLabel>
-            <T kind="strong" style={{ marginTop: 4 }}>{'Team code  ›'}</T>
-            <T kind="mute" style={{ fontSize: 12 }}>20% off for teams of 11+</T>
-          </Panel>
-        </View>
+      {isPartner ? null : (
+        <Button title={`Single team of ${TEAM_MIN}+? Team code: 20% off for families`} variant="ghost" onPress={() => router.push('/fundraiser')} style={{ borderRadius: 14, marginTop: 8 }} />
       )}
       <Button title="Open coaches toolkit" variant="ghost" onPress={() => router.push('/toolkit')} style={{ borderRadius: 14, marginTop: 8 }} />
     </Screen>

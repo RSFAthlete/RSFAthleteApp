@@ -61,7 +61,8 @@ export default function Org() {
           'All 8 modules, worksheets, journal and Year in Review for each athlete',
           'Coaches Corner for every coach, with their own roster',
           'An admin view across all your teams',
-          'Seats you can move between teams during the season',
+          'One seat pool shared across all your teams, moved as you need',
+          'Each team gets its own join code, roster and coach',
           'Coaches Toolkit and onboarding call for your staff',
           'Invoice or card payment, with W-9 for schools',
         ].map((x) => (
