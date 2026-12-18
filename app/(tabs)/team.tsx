@@ -6,7 +6,7 @@ import { Button, Input, Row, Segmented, T, usePalette } from '@/components/ui';
 import { Avatar, MonoLabel, Panel, Pill, Ring } from '@/components/athletes';
 import { dayKey, useStore } from '@/lib/store';
 import { finishedModule, roster, team, teamEffort } from '@/lib/team';
-import { brand, fonts, skyBg } from '@/lib/theme';
+import { brand, fonts, skyBgFor } from '@/lib/theme';
 
 // Group messaging. Moves to Supabase Realtime (messages table) with report/block before launch.
 export default function Team() {
@@ -14,7 +14,7 @@ export default function Team() {
   const [view, setView] = useState<'squad' | 'chat'>(role === 'coach' ? 'chat' : 'squad');
   const p = usePalette();
   return (
-    <View style={[{ flex: 1 }, skyBg]}>
+    <View style={[{ flex: 1 }, skyBgFor()]}>
       <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
         <MonoLabel>{`${team.name}`}</MonoLabel>
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 30, color: p.ink, marginTop: 4, marginBottom: 10 }}>Team</Text>

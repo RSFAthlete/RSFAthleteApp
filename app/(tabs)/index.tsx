@@ -7,12 +7,14 @@ import { BigButton, DotGrid, MonoLabel, Panel, Pill, Ring, RosterRow, Stat } fro
 import { BriefingChat } from '@/components/BriefingChat';
 import { ParentHome } from '@/components/parent';
 import { VideoPlayer } from '@/components/VideoPlayer';
+import { WeatherCard } from '@/components/WeatherCard';
 import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { introVideo, modules, sampleJournal } from '@/lib/data';
 import { levelFor } from '@/lib/rewards';
 import { dayKey, useStore } from '@/lib/store';
 import { byNeed, coachNotes, finishedModule, roster, seats, seatTotal, team, teamEffort } from '@/lib/team';
 import { brand, fonts } from '@/lib/theme';
+import { describe, useWeather } from '@/lib/weather';
 import { worksheets } from '@/lib/worksheets';
 
 export default function Home() {
@@ -29,6 +31,7 @@ function AthleteHome() {
   const now = new Date();
   const hour = now.getHours();
   const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const weather = useWeather();
   const lvl = levelFor(xp);
   const weekStart = new Date(now);
   weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
@@ -55,6 +58,8 @@ function AthleteHome() {
           <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.ink }}>{streak ? `${streak} day check-in streak` : 'New streak starts today'}</Text>
         </Pill>
       </Row>
+
+      <WeatherCard w={weather} />
 
       {introWatched ? null : (
         <>
@@ -125,7 +130,7 @@ function AthleteHome() {
 
       <BriefingChat
         briefing={`This week is ${next.title}. ${ws.learn.split('. ')[0]}. Before practice, say "${ws.cue}" and do your check-in after.`}
-        context={`Today the athlete is on Week ${next.id}, Module ${next.id} ${next.title}. Cue: "${ws.cue}". Today's tasks: 30-second check-in, 10-minute workout, say the cue at practice. ${todayDone.length} of 3 done. Check-in streak: ${streak} days.`}
+        context={`Today the athlete is on Week ${next.id}, Module ${next.id} ${next.title}. Cue: "${ws.cue}". Today's tasks: 30-second check-in, 10-minute workout, say the cue at practice. ${todayDone.length} of 3 done. Check-in streak: ${streak} days.${weather && !weather.sample ? ` Weather now: ${weather.temp}°F, ${describe(weather.code, weather.isDay).label.toLowerCase()}, high ${weather.high}°F, ${weather.rain}% chance of rain.` : ''}`}
         suggestions={[`How do I use "${ws.cue}"?`, "I'm nervous for my next game", `Explain Module ${next.id} simply`]}
       />
 

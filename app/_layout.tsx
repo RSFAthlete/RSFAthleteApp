@@ -13,7 +13,7 @@ import 'react-native-reanimated';
 
 import { useScheme } from '@/components/ui';
 import { StoreProvider } from '@/lib/store';
-import { brand, colors, fonts, sky } from '@/lib/theme';
+import { brand, colors, fonts, skyFor } from '@/lib/theme';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -57,7 +57,7 @@ function RootNav() {
 
   return (
     <ThemeProvider value={theme}>
-      <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.mono }, headerTintColor: p.ink, headerShadowVisible: false, headerStyle: { backgroundColor: sky.top } }}>
+      <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.mono }, headerTintColor: p.ink, headerShadowVisible: false, headerStyle: { backgroundColor: skyFor().top } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="module/[id]" options={{ title: 'Module' }} />
         <Stack.Screen name="profile" options={{ title: 'Profile' }} />

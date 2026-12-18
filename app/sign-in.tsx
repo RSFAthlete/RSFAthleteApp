@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { BigButton } from '@/components/athletes';
 import { Input, Logo, Segmented, T, usePalette } from '@/components/ui';
 import { Role, useStore } from '@/lib/store';
-import { brand, fonts, skyBg } from '@/lib/theme';
+import { brand, fonts, skyBgFor } from '@/lib/theme';
 
 // Demo sign-in and sign-up. In production this is Supabase Auth: coach and parent roles come by invite,
 // an athlete under 18 must link a parent (and under 13 needs parental consent before the account opens).
@@ -40,7 +40,7 @@ export default function SignIn() {
   const line = coach ? 'See how far your athletes are getting.' : parent ? "Follow your athlete's season." : 'Strength and conditioning for the mind.';
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[{ flex: 1 }, skyBg]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[{ flex: 1 }, skyBgFor()]}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, maxWidth: 480, width: '100%', alignSelf: 'center' }}>
         <Logo size={30} tagline />
         <View style={{ backgroundColor: p.card, borderRadius: 14, padding: 18, marginTop: 24, marginBottom: 20 }}>

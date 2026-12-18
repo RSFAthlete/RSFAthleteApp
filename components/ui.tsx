@@ -13,7 +13,7 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { brand, colors, fonts, glass, Palette, radius, sky } from '@/lib/theme';
+import { brand, colors, fonts, glass, Palette, radius, skyFor } from '@/lib/theme';
 
 // The app uses the dark look everywhere (Matt's reference screens). Light palette kept for printouts and later options.
 export function useScheme(): 'light' | 'dark' {
@@ -42,7 +42,7 @@ export function Logo({ size = 20, tagline = false }: { size?: number; tagline?: 
 
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const p = usePalette();
-  const bg = { backgroundColor: p.bg, backgroundImage: sky.gradient } as ViewStyle;
+  const bg = { backgroundColor: p.bg, backgroundImage: skyFor().gradient } as ViewStyle;
   if (!scroll) return <View style={[{ flex: 1, padding: 16, paddingBottom: 110 }, bg]}>{children}</View>;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: p.bg }} contentContainerStyle={[{ flexGrow: 1, padding: 18, paddingBottom: 120 }, bg]}>
