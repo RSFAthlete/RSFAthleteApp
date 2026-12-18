@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { openLink } from '@/lib/links';
 import { BigButton, DotGrid, MonoLabel, Panel, Pill, Ring, RosterRow, Stat } from '@/components/athletes';
 import { ParentHome } from '@/components/parent';
 import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
@@ -148,7 +148,7 @@ function AthleteHome() {
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 18, marginBottom: 10 }}>Start here</Text>
       {introVideos.map((v) => (
-        <Panel key={v.title} onPress={() => WebBrowser.openBrowserAsync(driveUrl(v.driveVideoId))}>
+        <Panel key={v.title} onPress={() => openLink(driveUrl(v.driveVideoId))}>
           <Row>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: brand.black }}>▶</Text>
@@ -160,7 +160,7 @@ function AthleteHome() {
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 12, marginBottom: 10 }}>Journal</Text>
       {sampleJournal.map((j) => (
-        <Panel key={j.title} onPress={() => WebBrowser.openBrowserAsync(j.url)}>
+        <Panel key={j.title} onPress={() => openLink(j.url)}>
           <Row>
             <View style={{ flex: 1 }}>
               <T kind="strong">{j.title}</T>

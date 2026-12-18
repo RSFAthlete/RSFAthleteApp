@@ -1,8 +1,8 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { openLink } from '@/lib/links';
 import { Button, Card, Chip, Input, Screen, T, usePalette } from '@/components/ui';
 import { OpenInDrive, VideoPlayer } from '@/components/VideoPlayer';
 import { modules, videoUrl, worksheetsPdf } from '@/lib/data';
@@ -40,9 +40,9 @@ export default function ModuleScreen() {
       <OpenInDrive driveId={m.driveVideoId} />
 
       <View style={s.media}>
-        <Tile label="Video" meta="Watch" onPress={() => WebBrowser.openBrowserAsync(videoUrl(m))} border={p.line} bg={p.card} />
-        <Tile label="Podcast" meta="Soon" onPress={() => (m.podcastUrl ? WebBrowser.openBrowserAsync(m.podcastUrl) : soon('Podcast'))} border={p.line} bg={p.card} />
-        <Tile label="PDF" meta="Worksheet" onPress={() => WebBrowser.openBrowserAsync(m.pdfUrl ?? worksheetsPdf)} border={p.line} bg={p.card} />
+        <Tile label="Video" meta="Watch" onPress={() => openLink(videoUrl(m))} border={p.line} bg={p.card} />
+        <Tile label="Podcast" meta="Soon" onPress={() => (m.podcastUrl ? openLink(m.podcastUrl) : soon('Podcast'))} border={p.line} bg={p.card} />
+        <Tile label="PDF" meta="Worksheet" onPress={() => openLink(m.pdfUrl ?? worksheetsPdf)} border={p.line} bg={p.card} />
       </View>
 
       {w && w.steps.length ? (

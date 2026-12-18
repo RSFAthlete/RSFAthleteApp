@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { openLink } from '@/lib/links';
 import { BigButton, MonoLabel, Panel } from '@/components/athletes';
 import { Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { modules, worksheetsPdf } from '@/lib/data';
@@ -106,7 +106,7 @@ export default function Journal() {
               </Panel>
             );
           })}
-          <BigButton title="Printable worksheets (PDF)" tone="plain" onPress={() => WebBrowser.openBrowserAsync(worksheetsPdf)} style={{ borderWidth: 1, borderColor: p.line, marginTop: 4 }} />
+          <BigButton title="Printable worksheets (PDF)" tone="plain" onPress={() => openLink(worksheetsPdf)} style={{ borderWidth: 1, borderColor: p.line, marginTop: 4 }} />
         </>
       )}
     </Screen>

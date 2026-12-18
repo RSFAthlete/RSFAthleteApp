@@ -1,7 +1,7 @@
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { openLink } from '@/lib/links';
 import { Button, Card, Hero, NumBox, Row, Screen, Section, Segmented, T } from '@/components/ui';
 import { modules, toolkit } from '@/lib/data';
 import { brand } from '@/lib/theme';
@@ -14,7 +14,7 @@ export default function Toolkit() {
         <T style={{ color: brand.black, marginTop: 8 }}>Everything you need to run the RSF modules with your team.</T>
       </Hero>
       {toolkit.map((t) => (
-        <Card key={t.title} onPress={() => (t.url ? WebBrowser.openBrowserAsync(t.url) : Alert.alert(t.title, 'File coming soon.'))}>
+        <Card key={t.title} onPress={() => (t.url ? openLink(t.url) : Alert.alert(t.title, 'File coming soon.'))}>
           <Row>
             <NumBox>PDF</NumBox>
             <Row style={{ flex: 1 }}>
