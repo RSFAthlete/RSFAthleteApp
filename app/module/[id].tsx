@@ -1,10 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { openLink } from '@/lib/links';
-import { Button, Card, Chip, Input, Screen, T, usePalette } from '@/components/ui';
+import { Button, Card, Chip, Screen, T, usePalette } from '@/components/ui';
 import { OpenInDrive, VideoPlayer } from '@/components/VideoPlayer';
+import { WorksheetForm } from '@/components/WorksheetForm';
 import { modules, videoUrl, worksheetsPdf } from '@/lib/data';
 import { worksheets } from '@/lib/worksheets';
 import { useStore } from '@/lib/store';
@@ -13,8 +13,7 @@ import { brand, fonts } from '@/lib/theme';
 export default function ModuleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const m = modules.find((x) => String(x.id) === id);
-  const { progress, setProgress, answers, setAnswer } = useStore();
-  const [checks, setChecks] = useState<Record<number, boolean>>({});
+  const { progress, setProgress } = useStore();
   const p = usePalette();
 
   if (!m) return <Screen><T>Module not found.</T></Screen>;
@@ -67,28 +66,10 @@ export default function ModuleScreen() {
               <T style={{ flex: 1 }}>{h}</T>
             </View>
           ))}
-          <Input value={answers[m.id] ?? ''} onChangeText={(t) => setAnswer(m.id, t)} multiline placeholder="Write it here" accessibilityLabel="Worksheet answer" style={{ marginTop: 8 }} />
-          <T kind="mute" style={{ fontSize: 12, marginTop: 6 }}>Saved automatically. Only you can see this.</T>
         </Card>
       ) : null}
 
-      {w ? (
-        <Card>
-          <T kind="label" style={{ marginBottom: 2 }}>30-second check-in</T>
-          <T kind="mute" style={{ marginBottom: 8 }}>Tap each one that was true this week.</T>
-          {w.checkIn.map((c, n) => {
-            const on = !!checks[n];
-            return (
-              <Pressable key={c} onPress={() => setChecks({ ...checks, [n]: !on })} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
-                style={[s.check, { borderColor: on ? brand.volt : p.line, backgroundColor: on ? brand.volt : 'transparent' }]}>
-                <Text style={[s.box, { color: on ? brand.black : p.mute }]}>{on ? '✓' : '○'}</Text>
-                <T style={{ flex: 1, color: on ? brand.black : p.ink }}>{c}</T>
-              </Pressable>
-            );
-          })}
-          <T kind="kicker" style={{ marginTop: 6, color: brand.orange }}>{w.quote}</T>
-        </Card>
-      ) : null}
+      {w ? <WorksheetForm module={m.id} /> : null}
 
       {done ? <Chip label="Completed" tone="done" /> : <Button title="Mark module complete" onPress={() => setProgress(m.id, 100)} />}
     </Screen>
@@ -109,11 +90,9 @@ const s = StyleSheet.create({
   play: { width: 60, height: 60, borderRadius: 30, backgroundColor: brand.volt, alignItems: 'center', justifyContent: 'center' },
   videoTag: { position: 'absolute', left: 12, bottom: 10, fontFamily: fonts.mono, fontSize: 11, color: brand.volt },
   media: { flexDirection: 'row', gap: 8, marginVertical: 12 },
-  cue: { backgroundColor: brand.volt, padding: 14, marginBottom: 12 },
+  cue: { backgroundColor: brand.volt, padding: 16, marginBottom: 12, borderRadius: 20 },
   cueText: { fontFamily: fonts.monoBold, fontSize: 22, lineHeight: 26, color: brand.black, textTransform: 'uppercase', marginTop: 4 },
-  stepNum: { width: 24, height: 24, backgroundColor: brand.black, alignItems: 'center', justifyContent: 'center' },
+  stepNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: brand.black, alignItems: 'center', justifyContent: 'center' },
   stepNumText: { fontFamily: fonts.monoBold, color: brand.volt, fontSize: 13 },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, padding: 10, marginBottom: 6, minHeight: 44 },
-  box: { fontFamily: fonts.monoBold, fontSize: 16, width: 18 },
-  tile: { flex: 1, borderWidth: 1, minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  tile: { flex: 1, borderWidth: 1, borderRadius: 18, minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: 4 },
 });

@@ -12,6 +12,7 @@ const items: Record<Role, Item[]> = {
   athlete: [
     { title: 'Community', sub: 'RSF Athletes', href: '/portal', icon: '◎' },
     { title: 'Rewards', sub: 'Points, level and badges', href: '/rewards', icon: '✱' },
+    { title: 'Year in Review', sub: 'Your year in RSF, by mental performance area', href: '/review', icon: '★' },
     { title: 'Training', sub: '10-minute workout and schedule', href: '/training', icon: '▲' },
     { title: 'RSF Store', sub: 'Merch and gear', href: '/store', icon: '◆' },
     { title: 'Plan', sub: 'How you joined RSF Athlete', href: '/plans', icon: '$' },

@@ -23,7 +23,7 @@ const prompts = [
 
 export default function Journal() {
   const p = usePalette();
-  const { journal, setJournal, answers, progress } = useStore();
+  const { journal, setJournal, entries, progress } = useStore();
   const [view, setView] = useState<'journal' | 'worksheets'>('journal');
   const days = Array.from({ length: 14 }, (_, i) => {
     const d = new Date();
@@ -89,15 +89,21 @@ export default function Journal() {
         </>
       ) : (
         <>
+          <Panel onPress={() => router.push('/review')} tone="light">
+            <MonoLabel color={brand.orange}>{`Year in Review · ${new Date().getFullYear()}`}</MonoLabel>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: brand.black, marginTop: 4 }}>{'See how you grew this year  ›'}</Text>
+            <Text style={{ fontFamily: fonts.body, fontSize: 13, color: '#5E5E5B', marginTop: 2 }}>Every worksheet you submit, typed or photo, builds your review.</Text>
+          </Panel>
           {modules.map((m) => {
             const ws = worksheets[m.id];
-            const a = answers[m.id]?.trim();
+            const mine = entries.filter((e) => e.module === m.id);
+            const a = mine.length ? `Submitted ${mine.length} ${mine.length === 1 ? 'time' : 'times'} · last ${new Date(mine[0].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${mine[0].source === 'photo' ? ' · photo' : ''}` : '';
             const open = (progress[m.id] ?? 0) > 0 || m.id === 1;
             return (
               <Panel key={m.id} onPress={() => router.push(`/module/${m.id}`)} style={{ opacity: open ? 1 : 0.5 }}>
                 <Row>
                   <View style={{ flex: 1 }}>
-                    <MonoLabel color={a ? brand.volt : p.mute}>{`Module ${m.id} · ${a ? 'Started' : 'Not started'}`}</MonoLabel>
+                    <MonoLabel color={a ? brand.volt : p.mute}>{`Module ${m.id} · ${a ? 'Submitted' : 'Not started'}`}</MonoLabel>
                     <T kind="strong" style={{ marginTop: 4 }}>{ws?.worksheet ?? m.title}</T>
                     {a ? <T kind="mute" style={{ fontSize: 13, marginTop: 2 }}>{a.length > 70 ? a.slice(0, 70) + '…' : a}</T> : null}
                   </View>

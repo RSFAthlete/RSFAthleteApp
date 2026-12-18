@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 import { modules } from './data';
+import { saveEntryRemote } from './entries';
+import type { Entry } from './worksheets';
 
 export type Role = 'athlete' | 'coach' | 'parent';
 export type Workout = { date: string; type: string; detail: string; minutes: number };
@@ -28,6 +30,7 @@ type State = {
   minor: boolean; // athletes under 18 get a linked parent view
   parentEmail: string;
   introWatched: boolean; // watched the Introduction video (it then moves from Home to Modules)
+  entries: Entry[]; // submitted worksheets (typed or from a photo), newest first
 };
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -81,6 +84,7 @@ const initial: State = {
   minor: true,
   parentEmail: '',
   introWatched: false,
+  entries: [],
 };
 
 const KEY = 'rsf-state-v7';
@@ -93,6 +97,7 @@ type Ctx = State & {
   addToCart: (id: string, n?: number) => void;
   setPlan: (plan: State['plan']) => void;
   setIntroWatched: (v: boolean) => void;
+  addEntry: (e: Omit<Entry, 'id' | 'date'>) => Entry;
   signOut: () => void;
   setProgress: (id: number, pct: number) => void;
   addWorkout: (w: Workout) => void;
@@ -151,6 +156,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }),
       setPlan: (plan) => set((p) => ({ ...p, plan })),
       setIntroWatched: (introWatched) => set((p) => ({ ...p, introWatched })),
+      addEntry: (e) => {
+        const entry: Entry = { ...e, id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: new Date().toISOString() };
+        set((p) => ({ ...p, entries: [entry, ...p.entries], xp: p.xp + 50 }));
+        saveEntryRemote(entry);
+        return entry;
+      },
       signOut: () => set((p) => ({ ...p, signedIn: false })),
       setProgress: (id, pct) => set((p) => ({ ...p, progress: { ...p.progress, [id]: pct } })),
       addWorkout: (w) => set((p) => ({ ...p, workouts: [w, ...p.workouts] })),

@@ -85,3 +85,79 @@ export const worksheets: Record<number, Worksheet> = {
     quote: "I am the player I say I am.",
   },
 };
+
+// ---- Answerable worksheets ----
+// Each module's worksheet as form fields, matching the printed worksheet boxes.
+// kind: text = one answer box; list = numbered answers (n); count = a number (tally total); days = Mon–Sun checkboxes.
+export type Field =
+  | { id: string; kind: 'text'; label: string; example?: string }
+  | { id: string; kind: 'list'; label: string; n: number; example?: string }
+  | { id: string; kind: 'count'; label: string; goal?: string }
+  | { id: string; kind: 'days'; label: string };
+
+export const fields: Record<number, Field[]> = {
+  1: [
+    { id: 'happened', kind: 'text', label: 'Write what happened.', example: 'I missed an easy shot.' },
+    { id: 'felt', kind: 'text', label: 'Write how it made you feel.', example: 'Mad and embarrassed.' },
+    { id: 'better', kind: 'text', label: "Write ONE thing you'll do better.", example: 'Keep my eyes on the rim.' },
+    { id: 'result', kind: 'text', label: 'Write what happened when you did it.', example: 'I made my next shot.' },
+  ],
+  2: [
+    { id: 'cue', kind: 'text', label: 'Write your cue.', example: '"Eyes on the ball."' },
+    { id: 'reps', kind: 'count', label: 'How many times did you use your cue on purpose this week?', goal: 'Goal: 50' },
+  ],
+  3: [
+    { id: 'ready', kind: 'list', n: 3, label: 'Write 3 things you did well to get ready.', example: 'I shot 25 free throws.' },
+    { id: 'because', kind: 'text', label: 'Finish this sentence: "I\'m ready today because…"', example: 'I practiced my serve every day this week.' },
+  ],
+  4: [
+    { id: 'feeling', kind: 'text', label: 'Write the feeling you had when you used your breath.', example: 'Nervous before a big free throw.' },
+    { id: 'focus', kind: 'text', label: 'Write what happened to your focus.', example: 'My mind got quiet and I could think again.' },
+    { id: 'played', kind: 'text', label: 'Write what happened to how you played.', example: 'I made the shot.' },
+  ],
+  5: [
+    { id: 'great', kind: 'list', n: 3, label: "Write 3 GREAT PLAYS you've made before.", example: 'My diving catch in the last game.' },
+    { id: 'next', kind: 'list', n: 3, label: 'Write 3 things you WILL DO WELL in your next game.', example: 'Talk to my teammates on defense.' },
+    { id: 'today', kind: 'list', n: 3, label: 'Write 3 things you WILL DO WELL today.', example: 'Sprint to every drill.' },
+    { id: 'days', kind: 'days', label: 'Check each day you did your Mental Workout.' },
+  ],
+  6: [
+    { id: 'big', kind: 'text', label: 'Write your 1 BIG goal for the season.', example: 'Make the all-star team.' },
+    { id: 'daily1', kind: 'text', label: 'Daily goal 1:', example: 'Shoot 50 free throws.' },
+    { id: 'daily2', kind: 'text', label: 'Daily goal 2:', example: 'Do my 3×30 mental workout.' },
+    { id: 'days', kind: 'days', label: 'Check each day you did both daily goals.' },
+  ],
+  7: [
+    { id: 'mistake', kind: 'text', label: 'Write one mistake you made.', example: 'I passed without looking.' },
+    { id: 'lesson', kind: 'text', label: 'Write what it taught you.', example: 'Look first, then pass.' },
+    { id: 'fix', kind: 'text', label: 'Write ONE thing you WILL do better next time.', example: 'Find my teammate before I pass.' },
+  ],
+  8: [
+    { id: 'phrase', kind: 'text', label: 'Write your POWER PHRASE. Make it sound like the player you want to be.', example: '"I am confident and tough. I outwork everyone."' },
+    { id: 'count', kind: 'count', label: 'How many times did you say it today?', goal: 'Goal: 10–20' },
+  ],
+};
+
+// The mental performance areas the Year in Review scores. Each module trains one area.
+export const areas = [
+  { id: 'resilience', name: 'Resilience', blurb: 'Bouncing back from mistakes', modules: [1, 7] },
+  { id: 'focus', name: 'Focus', blurb: 'One cue, every rep', modules: [2] },
+  { id: 'confidence', name: 'Confidence', blurb: 'Trusting your preparation', modules: [3] },
+  { id: 'composure', name: 'Composure', blurb: 'Staying calm at game speed', modules: [4] },
+  { id: 'visualization', name: 'Mental reps', blurb: 'Picturing success', modules: [5] },
+  { id: 'discipline', name: 'Process', blurb: 'Daily goals that build the big one', modules: [6] },
+  { id: 'selftalk', name: 'Self-talk', blurb: 'Talking to yourself like a teammate', modules: [8] },
+] as const;
+
+export const ratingLabels = ['Not yet', 'A little', 'Sometimes', 'Mostly', 'Yes!'];
+
+export type EntryValue = string | string[] | number | boolean[];
+export type Entry = {
+  id: string;
+  module: number;
+  date: string; // ISO time submitted
+  values: Record<string, EntryValue>;
+  ratings: number[]; // 1–5 for each 30-second check-in statement (0 = skipped)
+  source?: 'typed' | 'photo';
+  photo?: string; // small JPEG data URL of a handwritten sheet (live app: Supabase Storage path)
+};
