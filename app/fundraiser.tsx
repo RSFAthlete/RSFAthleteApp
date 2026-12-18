@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Avatar, MonoLabel, Panel, Stat } from '@/components/athletes';
 import { Row, Screen, T, usePalette } from '@/components/ui';
-import { findCode, money, priceWithCode, sampleSales, shareOf } from '@/lib/pricing';
+import { findCode, INDIVIDUAL_PRICE, money, priceWithCode, sampleSales, shareOf } from '@/lib/pricing';
 import { brand, fonts } from '@/lib/theme';
 
 // Coach view of their team code: families who joined with it and what the team has earned.
@@ -34,7 +34,7 @@ export default function Fundraiser() {
         <MonoLabel color="#5E5E5B">Your team code</MonoLabel>
         <Text style={{ fontFamily: fonts.monoBold, fontSize: 40, color: brand.black, letterSpacing: 2, marginTop: 4 }}>{t.code}</Text>
         <Text style={{ fontFamily: fonts.body, fontSize: 14, color: '#3d3d3a', marginTop: 4 }}>
-          {`Families pay ${money(priceWithCode(t))} instead of $49. ${money(shareOf(t))} of every sale goes to ${t.payee}.`}
+          {`Families pay ${money(priceWithCode(t))} instead of ${money(INDIVIDUAL_PRICE)}. ${money(shareOf(t))} of every sale goes to ${t.payee}.`}
         </Text>
         <Pressable onPress={copy} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 12, backgroundColor: brand.black, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9 }}>
           <Text style={{ fontFamily: fonts.bodyMedium, color: brand.offWhite }}>{copied ? 'Copied ✓' : 'Copy message for families'}</Text>

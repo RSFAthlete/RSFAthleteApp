@@ -3,6 +3,8 @@ import { Text, View } from 'react-native';
 
 import { MonoLabel, Panel, RosterRow } from '@/components/athletes';
 import { Row, Screen, Segmented, T, usePalette } from '@/components/ui';
+import { partner as partnerInfo } from '@/lib/pricing';
+import { useStore } from '@/lib/store';
 import { byNeed, finishedModule, needsCheckIn, overall, roster, team } from '@/lib/team';
 import { brand, fonts } from '@/lib/theme';
 
@@ -10,6 +12,7 @@ type Filter = 'all' | 'nudge' | 'done';
 
 export default function Athletes() {
   const p = usePalette();
+  const { partner } = useStore();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<'need' | 'progress' | 'name'>('need');
   const [nudged, setNudged] = useState<string[]>([]);
@@ -20,8 +23,8 @@ export default function Athletes() {
 
   return (
     <Screen>
-      <MonoLabel>{`Coach · ${team.name}`}</MonoLabel>
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 30, color: p.ink, marginTop: 4, marginBottom: 14 }}>Roster</Text>
+      <MonoLabel>{partner ? `Partner coach · ${partnerInfo.business}` : `Coach · ${team.name}`}</MonoLabel>
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 30, color: p.ink, marginTop: 4, marginBottom: 14 }}>{partner ? 'Clients' : 'Roster'}</Text>
 
       <Panel>
         <Row style={{ marginBottom: 10 }}>
@@ -68,7 +71,7 @@ export default function Athletes() {
       ) : (
         <T kind="mute">No athletes here yet.</T>
       )}
-      <T kind="mute" style={{ fontSize: 12, marginTop: 6 }}>Sample roster. Real athletes appear when they join your team with its invite code.</T>
+      <T kind="mute" style={{ fontSize: 12, marginTop: 6 }}>{partner ? 'Sample clients. You see progress and check-ins, never their journals.' : 'Sample roster. Real athletes appear when they join your team with its invite code.'}</T>
     </Screen>
   );
 }

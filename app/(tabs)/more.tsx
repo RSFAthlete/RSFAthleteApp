@@ -19,7 +19,8 @@ const items: Record<Role, Item[]> = {
   ],
   coach: [
     { title: 'Team access', sub: 'Seats, team code and invites', href: '/seats', icon: '◉' },
-    { title: 'Buy seats (wholesale)', sub: 'Volume pricing for teams, clubs and schools', href: '/org', icon: '▦' },
+    { title: 'Buy seats (wholesale)', sub: '$139 per athlete, or 50 seats for $2,500', href: '/org', icon: '▦' },
+    { title: 'Partner program', sub: 'For independent mental performance coaches', href: '/partner', icon: '✱' },
     { title: 'Team fundraiser', sub: 'Your code: families save, your team earns', href: '/fundraiser', icon: '♥' },
     { title: 'Community', sub: 'RSF Coaches', href: '/portal', icon: '◎' },
     { title: 'Coaches toolkit', sub: 'Toolkit and worksheet PDFs', href: '/toolkit', icon: '▤' },
@@ -29,13 +30,22 @@ const items: Record<Role, Item[]> = {
   parent: [
     { title: 'RSF Store', sub: 'Merch and gear', href: '/store', icon: '◆' },
     { title: 'RSF Bot', sub: 'How to support your athlete', href: '/bot', icon: '✦' },
+    { title: 'Plans', sub: 'Buy the program for your athlete', href: '/plans', icon: '$' },
   ],
 };
 
+const partnerItems: Item[] = [
+  { title: 'Partner account', sub: 'Seats, your price and margin', href: '/partner', icon: '✱' },
+  { title: 'Client access', sub: 'Client code and invites', href: '/seats', icon: '◉' },
+  { title: 'Community', sub: 'RSF Coaches', href: '/portal', icon: '◎' },
+  { title: 'Coaches toolkit', sub: 'Toolkit and worksheet PDFs', href: '/toolkit', icon: '▤' },
+  { title: 'RSF Store', sub: 'Merch and gear', href: '/store', icon: '◆' },
+];
+
 export default function More() {
   const p = usePalette();
-  const { role, signOut } = useStore();
-  const list: Item[] = [...items[role], { title: 'Profile and settings', sub: 'Account, switch view (demo)', href: '/profile', icon: '○' }];
+  const { role, signOut, partner } = useStore();
+  const list: Item[] = [...(role === 'coach' && partner ? partnerItems : items[role]), { title: 'Profile and settings', sub: 'Account, switch view (demo)', href: '/profile', icon: '○' }];
 
   return (
     <Screen>

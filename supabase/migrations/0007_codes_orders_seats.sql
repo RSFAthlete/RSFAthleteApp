@@ -21,7 +21,7 @@ create table public.orders (
   buyer_id uuid references public.profiles on delete set null,
   kind text not null check (kind in ('individual', 'seats')),
   team_code text references public.team_codes,
-  seats int check (seats is null or seats >= 10),
+  seats int check (seats is null or seats >= 1),
   amount_cents int not null check (amount_cents >= 0),
   share_cents int not null default 0,          -- owed to the code's payee
   stripe_checkout_id text unique,

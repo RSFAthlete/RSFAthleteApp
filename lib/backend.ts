@@ -15,7 +15,7 @@ export async function getProfile(): Promise<Profile | null> {
   return (data as Profile) ?? null;
 }
 
-export async function signUpReal(email: string, password: string, meta: { full_name: string; role: Role; birth_year?: number; parent_email?: string }) {
+export async function signUpReal(email: string, password: string, meta: { full_name: string; role: Role; birth_year?: number; parent_email?: string; coach_kind?: 'partner' }) {
   if (!supabase) throw new Error('Accounts are not available in the demo.');
   const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: meta } });
   if (error) throw new Error(error.message);

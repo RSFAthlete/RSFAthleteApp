@@ -11,6 +11,7 @@ import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { introVideo, modules } from '@/lib/data';
 import { levelFor } from '@/lib/rewards';
 import { dayKey, useStore } from '@/lib/store';
+import { BLOCK_PRICE, BLOCK_SEATS, money, partner } from '@/lib/pricing';
 import { byNeed, coachNotes, finishedModule, roster, seats, seatTotal, team, teamEffort } from '@/lib/team';
 import { brand, fonts } from '@/lib/theme';
 import { describe, useWeather } from '@/lib/weather';
@@ -190,6 +191,7 @@ function AthleteHome() {
 
 function CoachHome() {
   const p = usePalette();
+  const { partner: isPartner } = useStore();
   const [nudged, setNudged] = useState<string[]>([]);
   const [shoutout, setShoutout] = useState(false);
   const [editingGoal, setEditingGoal] = useState(false);
@@ -203,7 +205,7 @@ function CoachHome() {
 
   return (
     <Screen>
-      <MonoLabel>{`Coach · ${team.name}`}</MonoLabel>
+      <MonoLabel>{isPartner ? `Partner coach · ${partner.business}` : `Coach · ${team.name}`}</MonoLabel>
       <Row style={{ marginTop: 4, marginBottom: 14 }}>
         <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 30, color: p.ink }}>Coaches Corner</Text>
         <View style={{ backgroundColor: p.card, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 }}>
@@ -260,26 +262,38 @@ function CoachHome() {
       </Pressable>
 
       <Row style={{ marginBottom: 8 }}>
-        <T kind="strong" style={{ flex: 1, fontSize: 18 }}>Roster</T>
+        <T kind="strong" style={{ flex: 1, fontSize: 18 }}>{isPartner ? 'Clients' : 'Roster'}</T>
         <T kind="mute" style={{ fontSize: 13 }}>Needs a nudge first</T>
       </Row>
       {list.slice(0, 5).map((a) => (
         <RosterRow key={a.id} a={a} i={roster.indexOf(a)} nudged={nudged.includes(a.id)} onNudge={() => setNudged([...nudged, a.id])} />
       ))}
-      <Button title={`See all ${roster.length} athletes`} variant="ghost" onPress={() => router.push('/athletes')} style={{ borderRadius: 14 }} />
-      <Button title={`Team access · ${seats.filter((x) => x.status === 'Active').length} of ${seatTotal} seats active`} variant="ghost" onPress={() => router.push('/seats')} style={{ borderRadius: 14, marginTop: 8 }} />
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-        <Panel onPress={() => router.push('/org')} style={{ flex: 1, marginBottom: 0 }}>
-          <MonoLabel color={brand.orange}>Wholesale</MonoLabel>
-          <T kind="strong" style={{ marginTop: 4 }}>{'Buy seats  ›'}</T>
-          <T kind="mute" style={{ fontSize: 12 }}>From $19 per athlete</T>
+      <Button title={`See all ${roster.length} ${isPartner ? 'clients' : 'athletes'}`} variant="ghost" onPress={() => router.push('/athletes')} style={{ borderRadius: 14 }} />
+      <Button title={isPartner ? `Client access · ${partner.seatsUsed} of ${partner.seatsBought} seats used` : `Team access · ${seats.filter((x) => x.status === 'Active').length} of ${seatTotal} seats active`} variant="ghost" onPress={() => router.push('/seats')} style={{ borderRadius: 14, marginTop: 8 }} />
+      {isPartner ? (
+        <Panel onPress={() => router.push('/partner')} style={{ marginTop: 8, marginBottom: 0 }}>
+          <Row>
+            <View style={{ flex: 1 }}>
+              <MonoLabel color={brand.volt}>RSF Certified Coach</MonoLabel>
+              <T kind="strong" style={{ marginTop: 4 }}>{'Partner account  ›'}</T>
+              <T kind="mute" style={{ fontSize: 12 }}>{`${partner.seatsBought - partner.seatsUsed} open seats · next ${BLOCK_SEATS} for ${money(BLOCK_PRICE)}`}</T>
+            </View>
+          </Row>
         </Panel>
-        <Panel onPress={() => router.push('/fundraiser')} style={{ flex: 1, marginBottom: 0 }}>
-          <MonoLabel color={brand.volt}>Fundraiser</MonoLabel>
-          <T kind="strong" style={{ marginTop: 4 }}>{'Team code  ›'}</T>
-          <T kind="mute" style={{ fontSize: 12 }}>Families save, team earns</T>
-        </Panel>
-      </View>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+          <Panel onPress={() => router.push('/org')} style={{ flex: 1, marginBottom: 0 }}>
+            <MonoLabel color={brand.orange}>Wholesale</MonoLabel>
+            <T kind="strong" style={{ marginTop: 4 }}>{'Buy seats  ›'}</T>
+            <T kind="mute" style={{ fontSize: 12 }}>{`${BLOCK_SEATS} seats for ${money(BLOCK_PRICE)}`}</T>
+          </Panel>
+          <Panel onPress={() => router.push('/fundraiser')} style={{ flex: 1, marginBottom: 0 }}>
+            <MonoLabel color={brand.volt}>Fundraiser</MonoLabel>
+            <T kind="strong" style={{ marginTop: 4 }}>{'Team code  ›'}</T>
+            <T kind="mute" style={{ fontSize: 12 }}>Families save, team earns</T>
+          </Panel>
+        </View>
+      )}
       <Button title="Open coaches toolkit" variant="ghost" onPress={() => router.push('/toolkit')} style={{ borderRadius: 14, marginTop: 8 }} />
     </Screen>
   );

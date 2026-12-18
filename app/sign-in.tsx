@@ -27,14 +27,16 @@ export default function SignIn() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState<'team' | 'partner'>('team');
   const coach = role === 'coach';
+  const partner = coach && kind === 'partner';
   const parent = role === 'parent';
   const signUp = mode === 'up';
 
   const demo = () => {
-    const fallback = coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles';
-    signIn(role, signUp && name.trim() ? name.trim() : fallback, role === 'athlete' && signUp ? { minor: minor === 'yes', parentEmail: parentEmail.trim(), plan: access === 'code' ? 'team' : 'none' } : undefined);
-    router.replace(signUp && role === 'athlete' && access === 'buy' ? '/plans' : '/');
+    const fallback = partner ? 'Alex Rivera' : coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles';
+    signIn(role, signUp && name.trim() ? name.trim() : fallback, role === 'athlete' && signUp ? { minor: minor === 'yes', parentEmail: parentEmail.trim(), plan: access === 'code' ? 'team' : 'none' } : { partner });
+    router.replace(signUp && role === 'athlete' && access === 'buy' ? '/plans' : signUp && partner ? '/partner' : '/');
   };
 
   const go = async () => {
@@ -51,7 +53,7 @@ export default function SignIn() {
     setBusy(true);
     try {
       if (signUp) {
-        const { needsConfirm } = await signUpReal(email, password, { full_name: name.trim(), role, ...(role === 'athlete' && minor === 'yes' ? { parent_email: parentEmail.trim() } : {}) });
+        const { needsConfirm } = await signUpReal(email, password, { full_name: name.trim(), role, ...(partner ? { coach_kind: 'partner' } : {}), ...(role === 'athlete' && minor === 'yes' ? { parent_email: parentEmail.trim() } : {}) });
         if (needsConfirm) {
           setMode('in');
           setInfo(`Almost there. We sent a link to ${email.trim()}. Tap it to confirm your email, then sign in here.`);
@@ -62,8 +64,9 @@ export default function SignIn() {
       const saved = await loadSaved();
       // A real account starts from its own saved data, not the demo's sample history.
       hydrate({ progress: saved?.progress ?? {}, entries: saved?.entries ?? [], checkIns: [], xp: 0, journal: {}, workouts: [], myDay: { date: '', done: [] }, cart: {}, minor: role === 'athlete' && signUp ? minor === 'yes' : false, parentEmail: signUp ? parentEmail.trim() : '', plan: signUp && role === 'athlete' && access === 'buy' ? 'none' : 'team' });
-      signIn(prof.role, prof.full_name);
-      router.replace(signUp && prof.role === 'athlete' && access === 'buy' ? '/plans' : '/');
+      // Partner status will come from profiles.partner_status (migration 0008) once it is applied.
+      signIn(prof.role, prof.full_name, { partner: prof.role === 'coach' && partner });
+      router.replace(signUp && prof.role === 'athlete' && access === 'buy' ? '/plans' : signUp && partner ? '/partner' : '/');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -71,8 +74,8 @@ export default function SignIn() {
     }
   };
 
-  const title = coach ? 'Coaches Corner' : parent ? 'Parent view' : 'Athlete-owned · coach-reinforced';
-  const line = coach ? 'See how far your athletes are getting.' : parent ? "Follow your athlete's season." : 'Strength and conditioning for the mind.';
+  const title = partner ? 'RSF partner coach' : coach ? 'Coaches Corner' : parent ? 'Parent view' : 'Athlete-owned · coach-reinforced';
+  const line = partner ? 'Bring RSF into your own coaching.' : coach ? 'See how far your athletes are getting.' : parent ? "Follow your athlete's season." : 'Strength and conditioning for the mind.';
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[{ flex: 1 }, skyBgFor()]}>
@@ -95,6 +98,16 @@ export default function SignIn() {
             setError('');
           }}
         />
+        {coach ? (
+          <Segmented<'team' | 'partner'>
+            options={[
+              ['team', 'Team coach'],
+              ['partner', 'Partner coach'],
+            ]}
+            value={kind}
+            onChange={setKind}
+          />
+        ) : null}
 
         <View style={{ gap: 10, marginTop: 8 }}>
           {signUp ? (
@@ -104,7 +117,7 @@ export default function SignIn() {
             </>
           ) : null}
           <T kind="label">Email</T>
-          <Input value={email} onChangeText={setEmail} placeholder={coach ? 'coach@school.org' : 'you@email.com'} autoCapitalize="none" keyboardType="email-address" accessibilityLabel="Email" />
+          <Input value={email} onChangeText={setEmail} placeholder={partner ? 'you@yourcoaching.com' : coach ? 'coach@school.org' : 'you@email.com'} autoCapitalize="none" keyboardType="email-address" accessibilityLabel="Email" />
           <T kind="label">Password</T>
           <Input value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry accessibilityLabel="Password" onSubmitEditing={go} />
 
@@ -125,7 +138,8 @@ export default function SignIn() {
             </>
           ) : null}
           {signUp && parent ? <T kind="mute" style={{ fontSize: 13 }}>Parents join from the invite their athlete sends. Use the email that got the invite.</T> : null}
-          {signUp && coach ? <T kind="mute" style={{ fontSize: 13 }}>After signing up you can buy team seats and hand them out with a team code.</T> : null}
+          {signUp && coach && !partner ? <T kind="mute" style={{ fontSize: 13 }}>After signing up you can buy team seats and hand them out with a team code.</T> : null}
+          {signUp && partner ? <T kind="mute" style={{ fontSize: 13 }}>For independent mental performance coaches. Next you apply to the partner program: RSF Certified Coach training, a partner agreement, then your first 50 seats.</T> : null}
         </View>
 
         {error ? <T style={{ color: brand.orange, marginTop: 12, fontSize: 14 }}>{error}</T> : null}
@@ -140,7 +154,7 @@ export default function SignIn() {
         </Pressable>
         {backendOn ? (
           <Pressable onPress={demo} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 6, padding: 6 }}>
-            <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.mute }}>{`Explore the ${coach ? 'coach' : parent ? 'parent' : 'athlete'} demo with sample data ›`}</Text>
+            <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.mute }}>{`Explore the ${partner ? 'partner coach' : coach ? 'coach' : parent ? 'parent' : 'athlete'} demo with sample data ›`}</Text>
           </Pressable>
         ) : null}
         <T kind="mute" style={{ marginTop: 10, fontSize: 12, textAlign: 'center' }}>

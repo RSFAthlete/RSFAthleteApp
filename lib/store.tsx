@@ -28,6 +28,7 @@ type State = {
   answers: Record<number, string>; // module id -> worksheet answer
   cart: Record<string, number>; // store product id -> quantity
   plan: 'none' | 'individual' | 'team'; // how this account has access
+  partner: boolean; // coach account is an RSF partner coach (independent coach with clients, not a team)
   minor: boolean; // athletes under 18 get a linked parent view
   parentEmail: string;
   introWatched: boolean; // watched the Introduction video (it then moves from Home to Modules)
@@ -82,6 +83,7 @@ const initial: State = {
   answers: {},
   cart: {},
   plan: 'team',
+  partner: false,
   minor: true,
   parentEmail: '',
   introWatched: false,
@@ -92,11 +94,12 @@ const KEY = 'rsf-state-v7';
 
 type Ctx = State & {
   setRole: (r: Role) => void;
-  signIn: (role: Role, name: string, extra?: Partial<Pick<State, 'minor' | 'parentEmail' | 'plan'>>) => void;
+  signIn: (role: Role, name: string, extra?: Partial<Pick<State, 'minor' | 'parentEmail' | 'plan' | 'partner'>>) => void;
   setJournal: (date: string, text: string) => void;
   setAnswer: (id: number, text: string) => void;
   addToCart: (id: string, n?: number) => void;
   setPlan: (plan: State['plan']) => void;
+  setPartner: (v: boolean) => void;
   setIntroWatched: (v: boolean) => void;
   addEntry: (e: Omit<Entry, 'id' | 'date'>) => Entry;
   signOut: () => void;
@@ -146,7 +149,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       overallPct: Math.round(total / modules.length),
       doneCount: modules.filter((m) => (s.progress[m.id] ?? 0) >= 100).length,
       setRole: (role) => set((p) => ({ ...p, role, name: role === p.role ? p.name : '' })),
-      signIn: (role, name, extra) => set((p) => ({ ...p, ...extra, role, name, signedIn: true })),
+      signIn: (role, name, extra) => set((p) => ({ ...p, partner: false, ...extra, role, name, signedIn: true })),
       setJournal: (date, text) => set((p) => ({ ...p, journal: { ...p.journal, [date]: text } })),
       setAnswer: (id, text) => set((p) => ({ ...p, answers: { ...p.answers, [id]: text } })),
       addToCart: (id, n = 1) =>
@@ -157,6 +160,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return { ...p, cart };
         }),
       setPlan: (plan) => set((p) => ({ ...p, plan })),
+      setPartner: (partner) => set((p) => ({ ...p, partner })),
       setIntroWatched: (introWatched) => set((p) => ({ ...p, introWatched })),
       addEntry: (e) => {
         const entry: Entry = { ...e, id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: new Date().toISOString() };

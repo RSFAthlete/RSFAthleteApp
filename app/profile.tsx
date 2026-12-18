@@ -7,17 +7,18 @@ import { Role, useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
 export default function Profile() {
-  const { role, setRole, signOut, progress, doneCount, workouts, minor, parentEmail, plan } = useStore();
+  const { role, setRole, signOut, progress, doneCount, workouts, minor, parentEmail, plan, partner, setPartner } = useStore();
   const athlete = role === 'athlete';
+  const isPartner = role === 'coach' && partner;
   return (
     <Screen>
       <Row style={{ marginBottom: 16 }}>
         <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
-          <T style={{ fontFamily: fonts.monoBold, fontSize: 22, color: brand.black }}>{athlete ? 'JM' : role === 'coach' ? 'CD' : 'PM'}</T>
+          <T style={{ fontFamily: fonts.monoBold, fontSize: 22, color: brand.black }}>{athlete ? 'JM' : isPartner ? 'AR' : role === 'coach' ? 'CD' : 'PM'}</T>
         </View>
         <View style={{ flex: 1 }}>
-          <T kind="h">{athlete ? 'Jordan Miles' : role === 'coach' ? 'Coach Davis' : 'Pat Miles'}</T>
-          <T kind="mute">{athlete ? 'Midfielder · Class of 2027' : role === 'coach' ? 'Head coach · Varsity Soccer' : 'Parent of Jordan Miles'}</T>
+          <T kind="h">{athlete ? 'Jordan Miles' : isPartner ? 'Alex Rivera' : role === 'coach' ? 'Coach Davis' : 'Pat Miles'}</T>
+          <T kind="mute">{athlete ? 'Midfielder · Class of 2027' : isPartner ? 'Partner coach · Rivera Performance' : role === 'coach' ? 'Head coach · Varsity Soccer' : 'Parent of Jordan Miles'}</T>
         </View>
       </Row>
 
@@ -52,18 +53,20 @@ export default function Profile() {
       ) : null}
 
       <Section title="Groups" />
-      <Card><T>{athlete ? 'Varsity Soccer' : role === 'coach' ? 'Varsity Soccer, JV Soccer' : 'Varsity Soccer (parents)'}</T></Card>
+      <Card><T>{athlete ? 'Varsity Soccer' : isPartner ? 'Rivera Performance clients' : role === 'coach' ? 'Varsity Soccer, JV Soccer' : 'Varsity Soccer (parents)'}</T></Card>
 
       <Section title="Switch view (demo)" />
-      <Segmented<Role>
+      <Segmented<Role | 'partner'>
         options={[
           ['athlete', 'Athlete'],
           ['coach', 'Coach'],
+          ['partner', 'Partner'],
           ['parent', 'Parent'],
         ]}
-        value={role}
+        value={isPartner ? 'partner' : role}
         onChange={(r) => {
-          setRole(r);
+          setRole(r === 'partner' ? 'coach' : r);
+          setPartner(r === 'partner');
           router.back();
         }}
       />

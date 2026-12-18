@@ -42,7 +42,7 @@ const fallbackName: Record<Role, string> = {
 };
 
 export default function TabLayout() {
-  const { role, signedIn, name } = useStore();
+  const { role, signedIn, name, partner } = useStore();
   const p = usePalette();
   if (!signedIn) return <Redirect href="/sign-in" />;
   const show = (name: string) => visible[role].includes(name);
@@ -150,7 +150,7 @@ export default function TabLayout() {
             ? "Overview"
             : "Home",
       )}
-      {tab("athletes", "Roster")}
+      {tab("athletes", partner ? "Clients" : "Roster")}
       {tab("modules", role === "parent" ? "Parent modules" : "Modules")}
       {tab("team", role === "coach" ? "Messages" : "Team")}
       {tab("journal", "Journal")}

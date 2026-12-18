@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { BigButton, MonoLabel, Panel } from '@/components/athletes';
 import { Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { plans } from '@/lib/plans';
-import { findCode, INDIVIDUAL_PRICE, money, priceWithCode, shareOf } from '@/lib/pricing';
+import { findCode, INDIVIDUAL_PRICE, money, PROGRAM_ONLY_PRICE, priceWithCode, shareOf } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
@@ -72,10 +72,14 @@ export default function Plans() {
               role === 'coach' ? (
                 <View style={{ gap: 8 }}>
                   <BigButton title="Buy seats for my team" onPress={() => router.push('/seats')} />
-                  <BigButton title="Pricing for clubs and schools" tone="plain" onPress={() => router.push('/org')} style={{ borderWidth: 1, borderColor: p.line }} />
+                  <BigButton title="50 seats for $2,500 (clubs and schools)" tone="plain" onPress={() => router.push('/org')} style={{ borderWidth: 1, borderColor: p.line }} />
+                  <BigButton title="Independent coach? Become a partner" tone="plain" onPress={() => router.push('/partner')} style={{ borderWidth: 1, borderColor: p.line }} />
                 </View>
               ) : (
-                <BigButton title="My team has seats: ask my coach" onPress={() => done('team')} />
+                <View style={{ gap: 8 }}>
+                  {role === 'parent' ? <BigButton title={`Buy for my athlete · ${money(PROGRAM_ONLY_PRICE)}`} onPress={() => done('team')} /> : null}
+                  <BigButton title="My team has seats: ask my coach" tone={role === 'parent' ? 'plain' : undefined} onPress={() => done('team')} style={role === 'parent' ? { borderWidth: 1, borderColor: p.line } : undefined} />
+                </View>
               )
             ) : (
               <BigButton title={`Buy for ${money(team ? priceWithCode(team) : INDIVIDUAL_PRICE)}`} onPress={() => done('individual')} />
@@ -89,7 +93,7 @@ export default function Plans() {
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 18, color: brand.black, marginTop: 4 }}>{'Families buy with your code, your team earns 20%  ›'}</Text>
         </Panel>
       ) : null}
-      <T kind="mute" style={{ fontSize: 12 }}>Sample prices for the demo. No payment is taken.</T>
+      <T kind="mute" style={{ fontSize: 12 }}>Demo only: no payment is taken.</T>
     </Screen>
   );
 }
