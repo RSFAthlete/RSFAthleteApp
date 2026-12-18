@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { BigButton, MonoLabel, Panel, Stat } from '@/components/athletes';
-import { Input, Row, Screen, T, usePalette } from '@/components/ui';
-import { BLOCK_PRICE, BLOCK_SEATS, INDIVIDUAL_PRICE, money, partner as sample, SEAT_PRICE } from '@/lib/pricing';
+import { Bar, Input, Row, Screen, T, usePalette } from '@/components/ui';
+import { BLOCK_PRICE, BLOCK_SEATS, INDIVIDUAL_PRICE, LOW_SEATS, money, partner as sample, SEAT_PRICE, seatForecast } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
@@ -23,7 +23,13 @@ export default function Partner() {
   const [newTeam, setNewTeam] = useState('');
   const charge = Math.max(0, parseInt(price.replace(/\D/g, ''), 10) || 0);
   const margin = charge - SEAT_PRICE;
-  const open = sample.seatsBought - sample.seatsUsed;
+  const total = sample.blocks.reduce((n, b) => n + b.seats, 0) + (bought ? BLOCK_SEATS : 0);
+  const used = teams.reduce((n, t) => n + t.athletes, 0);
+  const open = total - used;
+  const low = open <= LOW_SEATS;
+  const forecast = seatForecast(used, total, sample.blocks[0].bought);
+  const active = teams.reduce((n, t) => n + t.active, 0);
+  const avgDone = used ? Math.round(teams.reduce((n, t) => n + t.done * t.athletes, 0) / used) : 0;
 
   const steps = [
     ['Apply', 'Tell us about your coaching and who you work with.', isPartner || applied],
@@ -34,45 +40,71 @@ export default function Partner() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'Partner program' }} />
+      <Stack.Screen options={{ title: isPartner ? 'Partner portal' : 'Partner program' }} />
       <MonoLabel color={brand.orange}>{isPartner ? `Partner coach · ${sample.business}` : 'For mental performance coaches'}</MonoLabel>
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 30, lineHeight: 34, color: p.ink, marginTop: 4, marginBottom: 6 }}>{isPartner ? 'Your partner account' : 'Bring RSF into your own coaching'}</Text>
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 30, lineHeight: 34, color: p.ink, marginTop: 4, marginBottom: 6 }}>{isPartner ? 'Partner portal' : 'Bring RSF into your own coaching'}</Text>
       <T kind="mute" style={{ marginBottom: 14 }}>
         {`Buy seats wholesale, ${BLOCK_SEATS} for ${money(BLOCK_PRICE)}, and include the RSF program in your own coaching packages. You set your price and keep the difference.`}
       </T>
 
       {isPartner ? (
         <>
+          <Panel tone={low ? 'alert' : 'dark'}>
+            <Row style={{ marginBottom: 8 }}>
+              <MonoLabel style={{ flex: 1 }} color={low ? brand.orange : undefined}>Seats</MonoLabel>
+              <MonoLabel color={brand.volt}>RSF Certified Coach ✓</MonoLabel>
+            </Row>
+            <Row style={{ alignItems: 'flex-end', marginBottom: 8 }}>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 40, color: p.ink }}>{String(open)}</Text>
+              <T kind="mute" style={{ flex: 1, marginBottom: 8 }}>{`seats left of ${total}`}</T>
+            </Row>
+            <Bar pct={(used / total) * 100} />
+            <T style={{ fontSize: 13, marginTop: 8 }}>
+              {low
+                ? `Running low: ${open} seats left. Buy your next ${BLOCK_SEATS} before new athletes get stuck at sign-up.`
+                : forecast.outBy
+                  ? `${used} used. At about ${Math.round(forecast.perMonth)} new athletes a month, you will run out around ${forecast.outBy.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}.`
+                  : `${used} used.`}
+            </T>
+            <T kind="mute" style={{ fontSize: 12, marginTop: 4 }}>
+              {`Each seat is locked to one athlete account once claimed. Seats expire ${new Date(`${sample.blocks[0].expires}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}. We email you at ${LOW_SEATS} seats left.`}
+            </T>
+          </Panel>
+
           <Row style={{ gap: 8, marginBottom: 10 }}>
-            <Stat label="Clients" value={String(sample.seatsUsed)} of={String(sample.seatsBought)} />
-            <Stat label="Open seats" value={String(open)} />
-            <Stat label="Certified" value="✓" />
+            <Stat label="Athletes" value={String(used)} />
+            <Stat label="Avg. modules" value={`${avgDone}%`} />
+            <Stat label="Active, 7 days" value={String(active)} of={String(used)} />
           </Row>
+
           <Panel>
-            <MonoLabel style={{ marginBottom: 8 }}>Your teams · one seat pool</MonoLabel>
+            <MonoLabel style={{ marginBottom: 10 }}>Progress by team</MonoLabel>
             {teams.map((t) => (
-              <Row key={t.name} style={{ marginBottom: 6 }}>
-                <View style={{ flex: 1 }}>
-                  <T kind="strong" style={{ fontSize: 15 }}>{t.name}</T>
-                  <T kind="mute" style={{ fontSize: 12 }}>{t.sport}</T>
-                </View>
-                <T kind="mute" style={{ fontSize: 13 }}>{t.athletes ? `${t.athletes} athletes` : 'Code sent'}</T>
-              </Row>
+              <View key={t.name} style={{ marginBottom: 12 }}>
+                <Row>
+                  <T kind="strong" style={{ flex: 1, fontSize: 15 }}>{t.name}</T>
+                  <T kind="mute" style={{ fontSize: 13 }}>{t.athletes ? `${t.athletes} athletes · ${t.active} active` : 'Waiting for athletes'}</T>
+                </Row>
+                <T kind="mute" style={{ fontSize: 12, marginBottom: 4 }}>{`${t.sport} · join code ${t.code}`}</T>
+                <Bar pct={t.done} />
+              </View>
             ))}
-            <Row style={{ marginTop: 6 }}>
+            <Row style={{ marginTop: 2 }}>
               <Input value={newTeam} onChangeText={setNewTeam} placeholder="Team name, e.g. Eastside 15U" accessibilityLabel="New team name" style={{ borderRadius: 14 }} />
               <BigButton
                 title="Enroll"
                 onPress={() => {
-                  if (!newTeam.trim()) return;
-                  setTeams([...teams, { name: newTeam.trim(), sport: 'New team · its own join code', athletes: 0 }]);
+                  const n = newTeam.trim();
+                  if (!n) return;
+                  setTeams([...teams, { name: n, sport: 'New team', code: `RIV-${n.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase()}`, athletes: 0, done: 0, active: 0 }]);
                   setNewTeam('');
                 }}
                 style={{ paddingHorizontal: 18 }}
               />
             </Row>
-            <T kind="mute" style={{ fontSize: 12, marginTop: 6 }}>Each team gets its own join code and roster. Seats come from your pool.</T>
+            <T kind="mute" style={{ fontSize: 12, marginTop: 6 }}>Each team gets its own join code and roster. Seats come from your one pool. You see progress and check-ins, never journals.</T>
           </Panel>
+
           <Panel>
             <Row>
               <View style={{ flex: 1 }}>

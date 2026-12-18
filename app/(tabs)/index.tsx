@@ -223,7 +223,7 @@ function CoachHome() {
         <Panel onPress={() => router.push('/partner')}>
           <Row style={{ marginBottom: 8 }}>
             <MonoLabel color={brand.volt} style={{ flex: 1 }}>{`Your teams · ${partner.seatsUsed} of ${partner.seatsBought} seats`}</MonoLabel>
-            <T style={{ color: brand.orange, fontSize: 14 }}>{'Enroll a team  ›'}</T>
+            <T style={{ color: brand.orange, fontSize: 14 }}>{'Partner portal  ›'}</T>
           </Row>
           {partner.teams.map((t) => (
             <Row key={t.name} style={{ marginBottom: 4 }}>

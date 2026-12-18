@@ -35,7 +35,7 @@ const items: Record<Role, Item[]> = {
 };
 
 const partnerItems: Item[] = [
-  { title: 'Partner account', sub: 'Seats, your price and margin', href: '/partner', icon: '✱' },
+  { title: 'Partner portal', sub: 'Seats left, team progress, buy more', href: '/partner', icon: '✱' },
   { title: 'Client access', sub: 'Client code and invites', href: '/seats', icon: '◉' },
   { title: 'Community', sub: 'RSF Coaches', href: '/portal', icon: '◎' },
   { title: 'Coaches toolkit', sub: 'Toolkit and worksheet PDFs', href: '/toolkit', icon: '▤' },

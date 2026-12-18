@@ -48,12 +48,27 @@ export const partner = {
   seatsUsed: 31,
   clientPrice: 399, // what the partner charges for their own 8-week program with RSF included
   // Teams the partner has enrolled; all share one seat pool.
+  // done: average module completion %, active: athletes who checked in this week.
   teams: [
-    { name: 'Westside FC U14', sport: 'Soccer', athletes: 14 },
-    { name: 'Lakeview 16U Volleyball', sport: 'Volleyball', athletes: 11 },
-    { name: 'Private clients', sport: 'Mixed', athletes: 6 },
+    { name: 'Westside FC U14', sport: 'Soccer', code: 'RIV-WFC', athletes: 14, done: 62, active: 11 },
+    { name: 'Lakeview 16U Volleyball', sport: 'Volleyball', code: 'RIV-LKV', athletes: 11, done: 38, active: 6 },
+    { name: 'Private clients', sport: 'Mixed', code: 'RIV-PVT', athletes: 6, done: 81, active: 5 },
   ],
+  // Seat blocks bought. A seat is locked to one athlete account once claimed, and blocks expire after 12 months.
+  blocks: [{ bought: '2026-09-02', seats: 50, expires: '2027-09-02' }],
 };
+
+export const LOW_SEATS = 10; // warn the partner when this many or fewer seats are left
+
+// Rough forecast of when a partner runs out of seats, from how fast seats were claimed since the first block.
+export function seatForecast(used: number, total: number, since: string, now = new Date()) {
+  const months = Math.max(0.5, (now.getTime() - new Date(`${since}T12:00:00`).getTime()) / (30.4 * 86400000));
+  const perMonth = used / months;
+  const left = total - used;
+  if (perMonth <= 0) return { perMonth: 0, left, outBy: null as Date | null };
+  const outBy = new Date(now.getTime() + (left / perMonth) * 30.4 * 86400000);
+  return { perMonth, left, outBy };
+}
 
 // Sample fundraiser activity for the demo coach (Varsity Soccer, code VSOC24).
 export const sampleSales = [
