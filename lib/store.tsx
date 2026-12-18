@@ -16,7 +16,7 @@ type State = {
   progress: Record<number, number>; // module id -> percent complete
   workouts: Workout[];
   teamChat: ChatMsg[];
-  community: Record<Role, CoachPost[]>; // one community per role, joined automatically at sign-up
+  community: Record<'athlete' | 'coach', CoachPost[]>; // two communities, joined automatically at sign-up
   bot: Record<Role, BotMsg[]>;
   checkIns: string[]; // dates (YYYY-MM-DD) the athlete did their 30-second check-in
   myDay: { date: string; done: string[] }; // today's My Day tasks that are done
@@ -62,10 +62,6 @@ const initial: State = {
       { author: 'RSF Athlete', text: 'Welcome to the RSF Athletes community. Share one win from this week. Posts are checked before they show.', replies: 41 },
       { author: 'Sam · Varsity Soccer', text: 'Used my breath before a penalty kick and scored. Game Speed Breath works.', replies: 9 },
     ],
-    parent: [
-      { author: 'RSF Athlete', text: 'Welcome, parents. This week: try one car-ride question instead of talking about the score.', replies: 17 },
-      { author: 'Parent · Ohio', text: 'Asking "what was your next play?" changed our drives home.', replies: 6 },
-    ],
   },
   bot: { athlete: [], coach: [], parent: [] },
   checkIns: sampleCheckIns(),
@@ -73,7 +69,7 @@ const initial: State = {
   xp: 1360,
 };
 
-const KEY = 'rsf-state-v5';
+const KEY = 'rsf-state-v6';
 
 type Ctx = State & {
   setRole: (r: Role) => void;
@@ -129,7 +125,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setProgress: (id, pct) => set((p) => ({ ...p, progress: { ...p.progress, [id]: pct } })),
       addWorkout: (w) => set((p) => ({ ...p, workouts: [w, ...p.workouts] })),
       sendTeamMessage: (text) => set((p) => ({ ...p, teamChat: [...p.teamChat, { from: 'You', text, mine: true }] })),
-      addPost: (text) => set((p) => ({ ...p, community: { ...p.community, [p.role]: [{ author: `You · ${p.name || 'Me'}`, text, replies: 0, pending: p.role === 'athlete' }, ...p.community[p.role]] } })),
+      addPost: (text) =>
+        set((p) => {
+          if (p.role === 'parent') return p;
+          const c = p.role;
+          return { ...p, community: { ...p.community, [c]: [{ author: `You · ${p.name || 'Me'}`, text, replies: 0, pending: c === 'athlete' }, ...p.community[c]] } };
+        }),
       setBot: (r, msgs) => set((p) => ({ ...p, bot: { ...p.bot, [r]: msgs } })),
       todayDone,
       streak,

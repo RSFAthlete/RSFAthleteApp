@@ -6,19 +6,19 @@ import { Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { Role, useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
-// Every account joins its role's community at sign-up (supabase/migrations/0002_communities.sql).
-const spaces: Record<Role, { name: string; blurb: string; prompt: string }> = {
+// Athletes and coaches each join their community at sign-up (supabase/migrations/0002_communities.sql).
+const spaces: Record<Exclude<Role, 'parent'>, { name: string; blurb: string; prompt: string }> = {
   coach: { name: 'RSF Coaches', blurb: 'Every coach using RSF Athlete.', prompt: 'Share an idea or ask other coaches' },
   athlete: { name: 'RSF Athletes', blurb: 'Athletes across every RSF team. Posts are checked before they show.', prompt: 'Share a win from this week' },
-  parent: { name: 'RSF Parents', blurb: 'Parents of RSF athletes.', prompt: 'Share what is working at home' },
 };
 
 export default function Community() {
   const p = usePalette();
   const { role, community, addPost } = useStore();
   const [text, setText] = useState('');
-  const space = spaces[role];
-  const posts = community[role];
+  const key = role === 'coach' ? 'coach' : 'athlete';
+  const space = spaces[key];
+  const posts = community[key];
 
   const post = () => {
     const t = text.trim();

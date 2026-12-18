@@ -1,19 +1,19 @@
--- Communities: every account joins the community for its role when it signs up.
--- One space per role (coaches, athletes, parents) so minors are not mixed with unknown adults.
+-- Communities: every athlete and coach joins their community when they sign up.
+-- Two spaces (Matt, 2026-12-18): RSF Athletes and RSF Coaches, so minors are not mixed with unknown adults.
+-- Parents have no community.
 -- Supersedes coach_posts for new posts; coach_posts stays for existing data.
 
 alter type public.user_role add value if not exists 'parent';
 
 create table public.communities (
-  id text primary key,                       -- 'coach', 'athlete', 'parent'
+  id text primary key,                       -- 'coach' or 'athlete'
   name text not null,
   moderated boolean not null default false   -- posts need approval before others see them
 );
 
 insert into public.communities (id, name, moderated) values
   ('coach', 'RSF Coaches', false),
-  ('athlete', 'RSF Athletes', true),
-  ('parent', 'RSF Parents', false);
+  ('athlete', 'RSF Athletes', true);
 
 create table public.community_members (
   community_id text not null references public.communities on delete cascade,
@@ -33,13 +33,15 @@ create table public.community_posts (
   created_at timestamptz not null default now()
 );
 
--- Auto-join: a new profile joins its role's community. Admins join the coach community.
+-- Auto-join: athletes join RSF Athletes; coaches and admins join RSF Coaches. Parents join none.
 create or replace function public.join_role_community() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into community_members (community_id, user_id)
-  values (case when new.role = 'admin' then 'coach' else new.role::text end, new.id)
-  on conflict do nothing;
+  if new.role::text in ('athlete', 'coach', 'admin') then
+    insert into community_members (community_id, user_id)
+    values (case when new.role::text = 'athlete' then 'athlete' else 'coach' end, new.id)
+    on conflict do nothing;
+  end if;
   return new;
 end $$;
 
@@ -49,7 +51,8 @@ create trigger profiles_join_community
 
 -- Backfill anyone who signed up before this migration.
 insert into public.community_members (community_id, user_id)
-select case when role = 'admin' then 'coach' else role::text end, id from public.profiles
+select case when role::text = 'athlete' then 'athlete' else 'coach' end, id from public.profiles
+where role::text in ('athlete', 'coach', 'admin')
 on conflict do nothing;
 
 create or replace function public.in_community(c text) returns boolean

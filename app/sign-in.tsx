@@ -58,7 +58,7 @@ export default function SignIn() {
             : parent
               ? "Demo: any email works. Parents link to their athlete by invite and see progress, not the athlete's journal."
               : 'Demo: any email works. Your coach can see your module progress and workouts, not your journal.'}
-          {' Everyone joins the RSF community for their role when they sign up.'}
+          {parent ? '' : coach ? ' You join the RSF Coaches community when you sign up.' : ' You join the RSF Athletes community when you sign up.'}
         </T>
       </ScrollView>
     </KeyboardAvoidingView>
