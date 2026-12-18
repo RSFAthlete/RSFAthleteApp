@@ -12,14 +12,11 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { useColorScheme } from '@/components/useColorScheme';
-import { useStore } from '@/lib/store';
 import { brand, colors, fonts, Palette } from '@/lib/theme';
 
-// Coaches get the dark dashboard look; athletes follow the device setting.
+// The app uses the dark look everywhere (Matt's reference screens). Light palette kept for printouts and later options.
 export function useScheme(): 'light' | 'dark' {
-  const device = useColorScheme();
-  return useStore().role === 'coach' ? 'dark' : device;
+  return 'dark';
 }
 
 export function usePalette(): Palette {
@@ -51,7 +48,7 @@ export function T({ children, style, kind = 'body' }: { children: ReactNode; sty
     body: { fontFamily: fonts.body, fontSize: 16, color: p.ink, lineHeight: 22 },
     mute: { fontFamily: fonts.body, fontSize: 14, color: p.mute, lineHeight: 20 },
     strong: { fontFamily: fonts.bodyMedium, fontSize: 16, color: p.ink },
-    h: { fontFamily: fonts.mono, fontSize: 24, color: p.ink, textTransform: 'uppercase', letterSpacing: -0.5 },
+    h: { fontFamily: fonts.bodyMedium, fontSize: 28, color: p.ink },
     kicker: { fontFamily: fonts.accent, fontSize: 13, color: p.ink, textTransform: 'uppercase' },
     label: { fontFamily: fonts.mono, fontSize: 12, color: p.ink, textTransform: 'uppercase', letterSpacing: 0.5 },
   };
@@ -61,7 +58,7 @@ export function T({ children, style, kind = 'body' }: { children: ReactNode; sty
 export function Section({ title }: { title: string }) {
   return (
     <T kind="label" style={{ marginTop: 20, marginBottom: 8 }}>
-      <Text style={{ color: brand.blue }}>{'>> '}</Text>
+      <Text style={{ color: brand.orange }}>{'>> '}</Text>
       {title}
     </T>
   );
@@ -69,7 +66,7 @@ export function Section({ title }: { title: string }) {
 
 export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   const p = usePalette();
-  const box = [s.card, { backgroundColor: p.card, borderColor: p.line }, style];
+  const box = [s.card, { backgroundColor: p.card, borderColor: p.card }, style];
   if (!onPress) return <View style={box}>{children}</View>;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [box, pressed && { opacity: 0.7 }]} accessibilityRole="button">
@@ -92,15 +89,15 @@ export function Hero({ kicker, title, children }: { kicker?: string; title: stri
 export function Bar({ pct, onBlue }: { pct: number; onBlue?: boolean }) {
   return (
     <View style={[s.bar, { backgroundColor: onBlue ? 'rgba(33,33,32,0.22)' : 'rgba(127,127,127,0.22)' }]}>
-      <View style={{ width: `${Math.max(0, Math.min(100, pct))}%`, height: '100%', backgroundColor: onBlue ? brand.black : brand.volt }} />
+      <View style={{ width: `${Math.max(0, Math.min(100, pct))}%`, height: '100%', backgroundColor: brand.orange }} />
     </View>
   );
 }
 
 export function Button({ title, onPress, variant = 'solid', style, disabled }: { title: string; onPress: () => void; variant?: 'solid' | 'ghost' | 'volt'; style?: StyleProp<ViewStyle>; disabled?: boolean }) {
   const p = usePalette();
-  const bg = variant === 'solid' ? brand.black : variant === 'volt' ? brand.volt : 'transparent';
-  const fg = variant === 'solid' ? brand.offWhite : variant === 'volt' ? brand.black : p.ink;
+  const bg = variant === 'solid' ? brand.orange : variant === 'volt' ? brand.volt : 'transparent';
+  const fg = variant === 'solid' ? brand.black : variant === 'volt' ? brand.black : p.ink;
   return (
     <Pressable
       onPress={onPress}
@@ -121,7 +118,7 @@ export function Chip({ label, tone = 'plain' }: { label: string; tone?: 'plain' 
 
 export function NumBox({ children, done }: { children: ReactNode; done?: boolean }) {
   return (
-    <View style={[s.num, { backgroundColor: done ? brand.volt : brand.blue }]}>
+    <View style={[s.num, { backgroundColor: done ? brand.volt : brand.orange }]}>
       {typeof children === 'string' || typeof children === 'number' ? <Text style={s.numText}>{children}</Text> : children}
     </View>
   );
@@ -145,7 +142,7 @@ export function Row({ children, style }: { children: ReactNode; style?: StylePro
 export function Segmented<K extends string>({ options, value, onChange }: { options: [K, string][]; value: K; onChange: (k: K) => void }) {
   const p = usePalette();
   return (
-    <View style={[s.seg, { borderColor: p.ink }]}>
+    <View style={[s.seg, { borderColor: p.line }]}>
       {options.map(([k, label]) => (
         <Pressable key={k} onPress={() => onChange(k)} style={[s.segBtn, value === k && { backgroundColor: p.ink }]} accessibilityRole="tab" accessibilityState={{ selected: value === k }}>
           <Text style={{ fontFamily: fonts.mono, fontSize: 12, textTransform: 'uppercase', color: value === k ? p.bg : p.mute }}>{label}</Text>
@@ -157,16 +154,16 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
 
 const s = StyleSheet.create({
   logo: { flexDirection: 'row', alignItems: 'baseline', backgroundColor: brand.black, alignSelf: 'flex-start' },
-  card: { borderWidth: 1, borderRadius: 4, padding: 14, marginBottom: 10 },
-  hero: { backgroundColor: brand.blue, padding: 18, marginBottom: 14, overflow: 'hidden' },
-  heroTitle: { fontFamily: fonts.monoBold, fontSize: 26, lineHeight: 28, color: brand.black, textTransform: 'uppercase', maxWidth: '80%' },
-  asterisk: { position: 'absolute', right: -4, top: -20, fontSize: 110, color: brand.volt, fontFamily: fonts.wordmark },
-  bar: { height: 10, overflow: 'hidden' },
-  btn: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRadius: 2, borderWidth: 1 },
+  card: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 10 },
+  hero: { backgroundColor: brand.offWhite, borderRadius: 14, padding: 18, marginBottom: 14, overflow: 'hidden' },
+  heroTitle: { fontFamily: fonts.bodyMedium, fontSize: 26, lineHeight: 30, color: brand.black, maxWidth: '80%' },
+  asterisk: { position: 'absolute', right: -4, top: -20, fontSize: 110, color: brand.orange, opacity: 0.9, fontFamily: fonts.wordmark },
+  bar: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  btn: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRadius: 12, borderWidth: 1 },
   chip: { fontFamily: fonts.mono, fontSize: 11, textTransform: 'uppercase', paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
-  num: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  num: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   numText: { fontFamily: fonts.monoBold, fontSize: 18, color: brand.black },
-  input: { minHeight: 44, borderWidth: 1, borderRadius: 2, paddingHorizontal: 12, fontSize: 16, fontFamily: fonts.body, flex: 1 },
-  seg: { flexDirection: 'row', borderWidth: 1, padding: 3, gap: 3, marginBottom: 12 },
-  segBtn: { flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center' },
+  input: { minHeight: 44, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 16, fontFamily: fonts.body, flex: 1 },
+  seg: { flexDirection: 'row', borderWidth: 1, borderRadius: 12, padding: 3, gap: 3, marginBottom: 12 },
+  segBtn: { flex: 1, minHeight: 38, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
 });

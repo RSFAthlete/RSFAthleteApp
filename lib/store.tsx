@@ -3,11 +3,11 @@ import { createContext, ReactNode, useContext, useEffect, useMemo, useState } fr
 
 import { modules } from './data';
 
-export type Role = 'athlete' | 'coach';
+export type Role = 'athlete' | 'coach' | 'parent';
 export type Workout = { date: string; type: string; detail: string; minutes: number };
 export type ChatMsg = { from: string; text: string; mine?: boolean };
 export type BotMsg = { role: 'user' | 'assistant'; content: string };
-export type CoachPost = { author: string; text: string; replies: number };
+export type CoachPost = { author: string; text: string; replies: number; pending?: boolean };
 
 type State = {
   signedIn: boolean;
@@ -16,8 +16,26 @@ type State = {
   progress: Record<number, number>; // module id -> percent complete
   workouts: Workout[];
   teamChat: ChatMsg[];
-  coachPosts: CoachPost[];
+  community: Record<Role, CoachPost[]>; // one community per role, joined automatically at sign-up
   bot: Record<Role, BotMsg[]>;
+  checkIns: string[]; // dates (YYYY-MM-DD) the athlete did their 30-second check-in
+  myDay: { date: string; done: string[] }; // today's My Day tasks that are done
+  xp: number;
+};
+
+export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// Sample check-in history: most days over the last five weeks, with a current 9-day streak.
+const sampleCheckIns = () => {
+  const out: string[] = [];
+  const missed = [10, 13, 17, 18, 24, 27, 31];
+  for (let i = 1; i <= 34; i++) {
+    if (missed.includes(i)) continue;
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    out.push(dayKey(d));
+  }
+  return out;
 };
 
 // Sample starting state for the demo. Supabase becomes the source of truth later.
@@ -35,14 +53,27 @@ const initial: State = {
     { from: 'Maya', text: 'Can someone share the Module 3 worksheet?' },
     { from: 'You', text: 'Posted it in Files', mine: true },
   ],
-  coachPosts: [
-    { author: 'Coach Rivera · Ohio', text: 'How are you running the 60 Second Comeback session with freshmen?', replies: 12 },
-    { author: 'Coach Lee · Texas', text: 'Sharing our weekly check-in template that pairs with the Mental Workout module.', replies: 8 },
-  ],
-  bot: { athlete: [], coach: [] },
+  community: {
+    coach: [
+      { author: 'Coach Rivera · Ohio', text: 'How are you running the 60 Second Comeback session with freshmen?', replies: 12 },
+      { author: 'Coach Lee · Texas', text: 'Sharing our weekly check-in template that pairs with the Mental Workout module.', replies: 8 },
+    ],
+    athlete: [
+      { author: 'RSF Athlete', text: 'Welcome to the RSF Athletes community. Share one win from this week. Posts are checked before they show.', replies: 41 },
+      { author: 'Sam · Varsity Soccer', text: 'Used my breath before a penalty kick and scored. Game Speed Breath works.', replies: 9 },
+    ],
+    parent: [
+      { author: 'RSF Athlete', text: 'Welcome, parents. This week: try one car-ride question instead of talking about the score.', replies: 17 },
+      { author: 'Parent · Ohio', text: 'Asking "what was your next play?" changed our drives home.', replies: 6 },
+    ],
+  },
+  bot: { athlete: [], coach: [], parent: [] },
+  checkIns: sampleCheckIns(),
+  myDay: { date: '', done: [] },
+  xp: 1360,
 };
 
-const KEY = 'rsf-state-v3';
+const KEY = 'rsf-state-v5';
 
 type Ctx = State & {
   setRole: (r: Role) => void;
@@ -51,8 +82,11 @@ type Ctx = State & {
   setProgress: (id: number, pct: number) => void;
   addWorkout: (w: Workout) => void;
   sendTeamMessage: (text: string) => void;
-  addCoachPost: (text: string) => void;
+  addPost: (text: string) => void;
   setBot: (r: Role, msgs: BotMsg[]) => void;
+  toggleTask: (id: string, xp: number) => void;
+  todayDone: string[];
+  streak: number;
   overallPct: number;
   doneCount: number;
 };
@@ -76,18 +110,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(() => {
     const total = modules.reduce((a, m) => a + (s.progress[m.id] ?? 0), 0);
+    const todayDone = s.myDay.date === dayKey() ? s.myDay.done : [];
+    // Days in a row with a check-in, counting back from today (or yesterday if today isn't done yet).
+    let streak = 0;
+    const d = new Date();
+    if (!s.checkIns.includes(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (s.checkIns.includes(dayKey(d))) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
     return {
       ...s,
       overallPct: Math.round(total / modules.length),
       doneCount: modules.filter((m) => (s.progress[m.id] ?? 0) >= 100).length,
-      setRole: (role) => set((p) => ({ ...p, role })),
+      setRole: (role) => set((p) => ({ ...p, role, name: role === p.role ? p.name : '' })),
       signIn: (role, name) => set((p) => ({ ...p, role, name, signedIn: true })),
       signOut: () => set((p) => ({ ...p, signedIn: false })),
       setProgress: (id, pct) => set((p) => ({ ...p, progress: { ...p.progress, [id]: pct } })),
       addWorkout: (w) => set((p) => ({ ...p, workouts: [w, ...p.workouts] })),
       sendTeamMessage: (text) => set((p) => ({ ...p, teamChat: [...p.teamChat, { from: 'You', text, mine: true }] })),
-      addCoachPost: (text) => set((p) => ({ ...p, coachPosts: [{ author: 'You · Coach Davis', text, replies: 0 }, ...p.coachPosts] })),
+      addPost: (text) => set((p) => ({ ...p, community: { ...p.community, [p.role]: [{ author: `You · ${p.name || 'Me'}`, text, replies: 0, pending: p.role === 'athlete' }, ...p.community[p.role]] } })),
       setBot: (r, msgs) => set((p) => ({ ...p, bot: { ...p.bot, [r]: msgs } })),
+      todayDone,
+      streak,
+      // Ticking the check-in task also records today's check-in.
+      toggleTask: (id, xp) =>
+        set((p) => {
+          const today = dayKey();
+          const done = p.myDay.date === today ? p.myDay.done : [];
+          const on = !done.includes(id);
+          const checkIns = id === 'checkin' ? (on ? [...p.checkIns, today] : p.checkIns.filter((d) => d !== today)) : p.checkIns;
+          return { ...p, checkIns, xp: p.xp + (on ? xp : -xp), myDay: { date: today, done: on ? [...done, id] : done.filter((x) => x !== id) } };
+        }),
     };
   }, [s]);
 

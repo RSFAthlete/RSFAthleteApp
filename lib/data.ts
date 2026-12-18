@@ -56,5 +56,18 @@ export const toolkit = [
 
 export const botPrompts = {
   athlete: ["I get nervous before big games", "I made a mistake and can't let it go", 'How do I do the mental workout?', "I'm not getting playing time"],
+  parent: ['How do I talk about a bad game?', 'My kid gets nervous before games', 'How can I support the program at home?'],
   coach: ['My team folds under pressure', 'How do I run the success log with my team?', 'An athlete is in a slump', 'How do I reinforce Module 1 this week?'],
+};
+
+// Parent view: what to ask on the car ride home, by module. Draft wording.
+export const carRide: Record<number, { instead: string; ask: string }> = {
+  1: { instead: 'shake it off', ask: 'What was your reset today, and what was your next play?' },
+  2: { instead: 'just focus', ask: 'What was your cue today? When did you use it?' },
+  3: { instead: "don't be nervous", ask: 'What did you do this week to get ready?' },
+  4: { instead: 'calm down', ask: 'When did you use your breath today?' },
+  5: { instead: 'you need to want it more', ask: 'What did you picture in your mental workout?' },
+  6: { instead: 'did you win?', ask: 'What part of your process did you nail today?' },
+  7: { instead: 'what went wrong?', ask: "What's one thing you'll fix this week?" },
+  8: { instead: "don't be so hard on yourself", ask: "What's your Power Phrase right now?" },
 };

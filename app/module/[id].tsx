@@ -25,7 +25,7 @@ export default function ModuleScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: `Module ${m.id}` }} />
-      <T kind="kicker" style={{ color: brand.blue }}>{`Week ${m.id} >>`}</T>
+      <T kind="kicker" style={{ color: brand.orange }}>{`Week ${m.id} >>`}</T>
       <T kind="h" style={{ marginTop: 4 }}>{m.title}</T>
       <T kind="mute" style={{ marginTop: 4, marginBottom: 12 }}>{w ? w.learn : m.summary}</T>
 
@@ -53,7 +53,7 @@ export default function ModuleScreen() {
           <T kind="label" style={{ marginBottom: 8 }}>The skill</T>
           {w.steps.map(([label, text]) => (
             <View key={label} style={{ flexDirection: 'row', gap: 10, marginBottom: 8 }}>
-              <T style={{ fontFamily: fonts.monoBold, color: brand.blue, width: 104, fontSize: 13 }}>{label}</T>
+              <T style={{ fontFamily: fonts.monoBold, color: brand.orange, width: 104, fontSize: 13 }}>{label}</T>
               <T style={{ flex: 1 }}>{text}</T>
             </View>
           ))}
@@ -88,7 +88,7 @@ export default function ModuleScreen() {
               </Pressable>
             );
           })}
-          <T kind="kicker" style={{ marginTop: 6, color: brand.blue }}>{w.quote}</T>
+          <T kind="kicker" style={{ marginTop: 6, color: brand.orange }}>{w.quote}</T>
         </Card>
       ) : null}
 

@@ -76,7 +76,7 @@ export default function WorkoutPlayer() {
     );
   }
 
-  const phaseColor = step.phase === 'Rest' ? p.card : step.phase === 'Circuit' ? brand.blue : brand.black;
+  const phaseColor = step.phase === 'Rest' ? p.card : step.phase === 'Circuit' ? brand.orange : brand.black;
   const phaseInk = step.phase === 'Rest' ? p.ink : step.phase === 'Circuit' ? brand.black : brand.offWhite;
 
   return (

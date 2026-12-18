@@ -53,7 +53,7 @@ function RootNav() {
   const scheme = useScheme();
   const p = colors[scheme];
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
-  const theme = { ...base, colors: { ...base.colors, primary: brand.blue, background: p.bg, card: p.bg, text: p.ink, border: p.line } };
+  const theme = { ...base, colors: { ...base.colors, primary: brand.orange, background: p.bg, card: p.bg, text: p.ink, border: p.line } };
 
   return (
     <ThemeProvider value={theme}>

@@ -21,7 +21,7 @@ export default function Training() {
         sampleSchedule.map((e) => (
           <Card key={e.day + e.title}>
             <Row>
-              <T style={{ fontFamily: fonts.monoBold, color: brand.blue, width: 56 }}>{e.day}</T>
+              <T style={{ fontFamily: fonts.monoBold, color: brand.orange, width: 56 }}>{e.day}</T>
               <View style={{ flex: 1 }}>
                 <T kind="strong">{e.title}</T>
                 <T kind="mute">{`${e.time} · ${e.place}`}</T>
@@ -64,7 +64,7 @@ export default function Training() {
           {workouts.map((w, i) => (
             <Card key={i}>
               <Row>
-                <T style={{ fontFamily: fonts.monoBold, color: brand.blue, width: 64 }}>{w.date}</T>
+                <T style={{ fontFamily: fonts.monoBold, color: brand.orange, width: 64 }}>{w.date}</T>
                 <View style={{ flex: 1 }}>
                   <T kind="strong">{w.type}</T>
                   <T kind="mute">{w.detail}</T>

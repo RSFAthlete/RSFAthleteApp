@@ -9,7 +9,7 @@ export default function Modules() {
   const { progress, overallPct } = useStore();
   return (
     <Screen>
-      <T kind="h" style={{ marginBottom: 12 }}>Modules _</T>
+      <T kind="h" style={{ marginBottom: 12 }}>Modules</T>
       <Card>
         <Row style={{ marginBottom: 8 }}>
           <T kind="strong" style={{ flex: 1 }}>Your progress</T>

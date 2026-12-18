@@ -29,6 +29,7 @@ SAFETY: Users may be minors. You are a performance coach, not a therapist or doc
 const AUDIENCE = {
   athlete: 'The user is an athlete working through the RSF program.',
   coach: 'The user is a coach running RSF with their team. Help them coach and reinforce the system with their athletes.',
+  parent: "The user is a parent of an athlete in the RSF program. Help them support the program at home with short, encouraging questions, and never ask them to pressure their child or read the child's private journal.",
 };
 
 const cors = {
@@ -41,7 +42,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
-    const { role, messages } = (await req.json()) as { role: 'athlete' | 'coach'; messages: Msg[] };
+    const { role, messages } = (await req.json()) as { role: 'athlete' | 'coach' | 'parent'; messages: Msg[] };
     const history = (messages ?? [])
       .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
       .slice(-20)

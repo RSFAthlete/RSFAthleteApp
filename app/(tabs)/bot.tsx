@@ -5,13 +5,14 @@ import type { ScrollViewInstance } from 'react-native';
 import { Button, Input, Row, T, usePalette } from '@/components/ui';
 import { askBot, botConfigured } from '@/lib/bot';
 import { botPrompts } from '@/lib/data';
-import { BotMsg, useStore } from '@/lib/store';
+import { BotMsg, Role, useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 import { Bubble } from './team';
 
-const greeting = {
+const greeting: Record<Role, string> = {
   athlete: "Jordan, I'm the RSF Athlete bot. Pressure is inevitable. Response is trainable. What do you want to work on today?",
   coach: "Coach, I'm the RSF Athlete bot. Tell me what you're seeing with your athletes and we'll find the next rep.",
+  parent: "I'm the RSF Athlete bot. Ask me how to support your athlete at home and on the car ride after games.",
 };
 
 export default function Bot() {
@@ -44,7 +45,7 @@ export default function Bot() {
       <ScrollView ref={scroller} contentContainerStyle={{ padding: 16, gap: 8 }} onContentSizeChange={() => scroller.current?.scrollToEnd()}>
         <View style={{ backgroundColor: brand.black, padding: 12, flexDirection: 'row', gap: 10, marginBottom: 6 }}>
           <T kind="kicker" style={{ color: brand.volt }}>RSF Bot</T>
-          <T style={{ color: brand.offWhite, flex: 1, fontSize: 14 }}>{`Mental performance coaching for ${role === 'athlete' ? 'athletes' : 'coaches'}.`}</T>
+          <T style={{ color: brand.offWhite, flex: 1, fontSize: 14 }}>{`Mental performance coaching for ${role === 'athlete' ? 'athletes' : role === 'coach' ? 'coaches' : 'parents'}.`}</T>
         </View>
         <Bubble from="RSF Bot" text={greeting[role]} />
         {msgs.map((m, i) => (
@@ -67,7 +68,7 @@ export default function Bot() {
         </T>
       </ScrollView>
       <Row style={{ padding: 16 }}>
-        <Input value={text} onChangeText={setText} placeholder={role === 'athlete' ? "What's on your mind?" : 'Ask about your team'} onSubmitEditing={() => ask(text)} editable={!busy} />
+        <Input value={text} onChangeText={setText} placeholder={role === 'athlete' ? "What's on your mind?" : role === 'coach' ? 'Ask about your team' : 'Ask about supporting your athlete'} onSubmitEditing={() => ask(text)} editable={!busy} />
         <Button title="Ask" onPress={() => ask(text)} disabled={busy} />
       </Row>
     </KeyboardAvoidingView>

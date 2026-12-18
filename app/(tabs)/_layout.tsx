@@ -1,27 +1,42 @@
-import { Link, Redirect, Tabs } from 'expo-router';
-import { SymbolView, SymbolViewProps } from 'expo-symbols';
-import { Pressable, Text, View } from 'react-native';
+import { Link, Redirect, Tabs } from "expo-router";
+import { SymbolView, SymbolViewProps } from "expo-symbols";
+import { Pressable, Text, View } from "react-native";
 
-import { Logo, usePalette } from '@/components/ui';
-import { useStore } from '@/lib/store';
-import { initials } from '@/lib/team';
-import { brand, fonts } from '@/lib/theme';
+import { Logo, usePalette } from "@/components/ui";
+import { Role, useStore } from "@/lib/store";
+import { initials } from "@/lib/team";
+import { brand, fonts } from "@/lib/theme";
 
-type Icon = SymbolViewProps['name'];
+type Icon = SymbolViewProps["name"];
 const icons: Record<string, Icon> = {
-  index: { ios: 'house', android: 'home', web: 'home' },
-  modules: { ios: 'book', android: 'menu_book', web: 'menu_book' },
-  team: { ios: 'person.3', android: 'groups', web: 'groups' },
-  bot: { ios: 'bubble.left.and.bubble.right', android: 'forum', web: 'forum' },
-  training: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
-  portal: { ios: 'graduationcap', android: 'school', web: 'school' },
-  athletes: { ios: 'chart.bar', android: 'leaderboard', web: 'leaderboard' },
+  index: { ios: "house", android: "home", web: "home" },
+  modules: { ios: "book", android: "menu_book", web: "menu_book" },
+  team: { ios: "person.3", android: "groups", web: "groups" },
+  bot: { ios: "bubble.left.and.bubble.right", android: "forum", web: "forum" },
+  training: {
+    ios: "calendar",
+    android: "calendar_month",
+    web: "calendar_month",
+  },
+  portal: {
+    ios: "person.2.wave.2",
+    android: "diversity_3",
+    web: "diversity_3",
+  },
+  athletes: { ios: "chart.bar", android: "leaderboard", web: "leaderboard" },
+  rewards: { ios: "gift", android: "redeem", web: "redeem" },
 };
 
-// Which tabs each role sees. Coaches reach modules and the toolkit from the dashboard.
-const visible = {
-  athlete: ['index', 'modules', 'team', 'bot', 'training'],
-  coach: ['index', 'athletes', 'team', 'bot', 'portal'],
+// Which tabs each role sees. The RSF Bot opens from the header on every screen. Coaches reach modules and the toolkit from the dashboard.
+const visible: Record<Role, string[]> = {
+  athlete: ["index", "modules", "team", "rewards", "portal"],
+  coach: ["index", "athletes", "team", "portal"],
+  parent: ["index", "modules", "portal"],
+};
+const fallbackName: Record<Role, string> = {
+  athlete: "Jordan Miles",
+  coach: "Coach Davis",
+  parent: "Pat Miles",
 };
 
 export default function TabLayout() {
@@ -36,7 +51,9 @@ export default function TabLayout() {
       options={{
         title,
         href: show(name) ? undefined : null,
-        tabBarIcon: ({ color }) => <SymbolView name={icons[name]} tintColor={color} size={24} />,
+        tabBarIcon: ({ color }) => (
+          <SymbolView name={icons[name]} tintColor={color} size={24} />
+        ),
       }}
     />
   );
@@ -51,24 +68,78 @@ export default function TabLayout() {
         headerStyle: { backgroundColor: p.bg },
         headerShadowVisible: false,
         headerTitle: () => <Logo size={18} />,
-        headerTitleAlign: 'left',
+        headerTitleAlign: "left",
         headerRight: () => (
-          <Link href="/profile" asChild>
-            <Pressable accessibilityLabel="Profile" style={{ marginRight: 16 }}>
-              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: brand.blue, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.mono, color: brand.black }}>{initials(name || (role === 'athlete' ? 'Jordan Miles' : 'Coach Davis'))}</Text>
-              </View>
-            </Pressable>
-          </Link>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Link href="/bot" asChild>
+              <Pressable
+                accessibilityLabel="RSF Bot"
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                  backgroundColor: p.card,
+                  borderRadius: 18,
+                  paddingHorizontal: 12,
+                  height: 36,
+                }}
+              >
+                <SymbolView
+                  name={icons.bot}
+                  tintColor={brand.orange}
+                  size={18}
+                />
+                <Text
+                  style={{
+                    fontFamily: fonts.bodyMedium,
+                    fontSize: 13,
+                    color: p.ink,
+                  }}
+                >
+                  RSF Bot
+                </Text>
+              </Pressable>
+            </Link>
+            <Link href="/profile" asChild>
+              <Pressable
+                accessibilityLabel="Profile"
+                style={{ marginRight: 16 }}
+              >
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
+                    backgroundColor: brand.orange,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ fontFamily: fonts.mono, color: brand.black }}>
+                    {initials(name || fallbackName[role])}
+                  </Text>
+                </View>
+              </Pressable>
+            </Link>
+          </View>
         ),
-      }}>
-      {tab('index', role === 'coach' ? 'Dashboard' : 'Home')}
-      {tab('athletes', 'Roster')}
-      {tab('modules', 'Modules')}
-      {tab('team', role === 'coach' ? 'Messages' : 'Team')}
-      {tab('bot', 'RSF Bot')}
-      {tab('training', 'Training')}
-      {tab('portal', 'Coaches')}
+      }}
+    >
+      {tab(
+        "index",
+        role === "coach"
+          ? "Dashboard"
+          : role === "parent"
+            ? "Overview"
+            : "Home",
+      )}
+      {tab("athletes", "Roster")}
+      {tab("modules", role === "parent" ? "Parent modules" : "Modules")}
+      {tab("team", role === "coach" ? "Messages" : "Team")}
+      {tab("bot", "RSF Bot")}
+      {tab("rewards", "Rewards")}
+      {tab("training", "Training")}
+      {tab("portal", "Community")}
     </Tabs>
   );
 }

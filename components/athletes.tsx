@@ -101,3 +101,99 @@ export function RosterRow({ a, i, nudged, onNudge, showStrip }: { a: Athlete; i:
     </Panel>
   );
 }
+
+// Progress ring drawn from short ticks, so it needs no SVG library.
+export function Ring({ pct, size = 120, label, sub }: { pct: number; size?: number; label: string; sub?: string }) {
+  const p = usePalette();
+  const n = 48;
+  const r = size / 2 - 5;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`${label} ${sub ?? ''}`}>
+      {Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * 2 * Math.PI - Math.PI / 2;
+        return (
+          <View
+            key={i}
+            style={{
+              position: 'absolute',
+              width: 3,
+              height: 9,
+              borderRadius: 2,
+              left: size / 2 + r * Math.cos(a) - 1.5,
+              top: size / 2 + r * Math.sin(a) - 4.5,
+              backgroundColor: i < Math.round((pct / 100) * n) ? brand.orange : p.line,
+              transform: [{ rotate: `${(i / n) * 360}deg` }],
+            }}
+          />
+        );
+      })}
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: size * 0.24, color: p.ink }}>{label}</Text>
+      {sub ? <MonoLabel>{sub}</MonoLabel> : null}
+    </View>
+  );
+}
+
+// Last five weeks of check-ins, Monday first. Ring = checked in, dot = missed, orange = today.
+export function DotGrid({ days }: { days: string[] }) {
+  const p = usePalette();
+  const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = new Date();
+  const start = new Date(today);
+  start.setDate(today.getDate() - ((today.getDay() + 6) % 7) - 28); // Monday, four weeks back
+  const weeks = Array.from({ length: 5 }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => {
+      const x = new Date(start);
+      x.setDate(start.getDate() + w * 7 + d);
+      return x;
+    }),
+  );
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row' }}>
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => (
+          <MonoLabel key={i} style={{ flex: 1, alignItems: 'center' }}>{l}</MonoLabel>
+        ))}
+      </View>
+      {weeks.map((wk, w) => (
+        <View key={w} style={{ flexDirection: 'row' }}>
+          {wk.map((d, i) => {
+            const k = key(d);
+            const isToday = k === key(today);
+            const future = d > today && !isToday;
+            const done = days.includes(k);
+            return (
+              <View key={i} style={{ flex: 1, alignItems: 'center', height: 14, justifyContent: 'center' }}>
+                {future ? null : done || isToday ? (
+                  <View style={{ width: 11, height: 11, borderRadius: 6, borderWidth: 2, borderColor: isToday ? brand.orange : p.mute, backgroundColor: isToday && done ? brand.orange : 'transparent' }} />
+                ) : (
+                  <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: p.line }} />
+                )}
+              </View>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function Pill({ children }: { children: ReactNode }) {
+  const p = usePalette();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: p.card, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7 }}>
+      {typeof children === 'string' ? <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.ink }}>{children}</Text> : children}
+    </View>
+  );
+}
+
+export function BigButton({ title, onPress, tone = 'orange', style }: { title: string; onPress: () => void; tone?: 'orange' | 'plain'; style?: StyleProp<ViewStyle> }) {
+  const p = usePalette();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [{ backgroundColor: tone === 'orange' ? brand.orange : p.card, borderRadius: 14, minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, opacity: pressed ? 0.8 : 1 }, style]}>
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 17, color: tone === 'orange' ? brand.black : p.ink }}>{title}</Text>
+    </Pressable>
+  );
+}

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { Bar, Button, Card, Row, Screen, Section, T } from '@/components/ui';
+import { Bar, Button, Card, Row, Screen, Section, Segmented, T } from '@/components/ui';
 import { modules } from '@/lib/data';
-import { useStore } from '@/lib/store';
+import { Role, useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
 export default function Profile() {
@@ -12,12 +12,12 @@ export default function Profile() {
   return (
     <Screen>
       <Row style={{ marginBottom: 16 }}>
-        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: brand.blue, alignItems: 'center', justifyContent: 'center' }}>
-          <T style={{ fontFamily: fonts.monoBold, fontSize: 22, color: brand.black }}>{athlete ? 'JM' : 'CD'}</T>
+        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
+          <T style={{ fontFamily: fonts.monoBold, fontSize: 22, color: brand.black }}>{athlete ? 'JM' : role === 'coach' ? 'CD' : 'PM'}</T>
         </View>
         <View style={{ flex: 1 }}>
-          <T kind="h">{athlete ? 'Jordan Miles' : 'Coach Davis'}</T>
-          <T kind="mute">{athlete ? 'Midfielder · Class of 2027' : 'Head coach · Varsity Soccer'}</T>
+          <T kind="h">{athlete ? 'Jordan Miles' : role === 'coach' ? 'Coach Davis' : 'Pat Miles'}</T>
+          <T kind="mute">{athlete ? 'Midfielder · Class of 2027' : role === 'coach' ? 'Head coach · Varsity Soccer' : 'Parent of Jordan Miles'}</T>
         </View>
       </Row>
 
@@ -40,16 +40,20 @@ export default function Profile() {
       ) : null}
 
       <Section title="Groups" />
-      <Card><T>{athlete ? 'Varsity Soccer' : 'Varsity Soccer, JV Soccer'}</T></Card>
+      <Card><T>{athlete ? 'Varsity Soccer' : role === 'coach' ? 'Varsity Soccer, JV Soccer' : 'Varsity Soccer (parents)'}</T></Card>
 
-      <Button
-        title={`Switch to ${athlete ? 'coach' : 'athlete'} view (demo)`}
-        variant="ghost"
-        onPress={() => {
-          setRole(athlete ? 'coach' : 'athlete');
+      <Section title="Switch view (demo)" />
+      <Segmented<Role>
+        options={[
+          ['athlete', 'Athlete'],
+          ['coach', 'Coach'],
+          ['parent', 'Parent'],
+        ]}
+        value={role}
+        onChange={(r) => {
+          setRole(r);
           router.back();
         }}
-        style={{ marginTop: 12 }}
       />
       <Button
         title="Sign out"

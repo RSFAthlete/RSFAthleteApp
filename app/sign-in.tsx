@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
-import { Button, Input, Logo, Segmented, T, usePalette } from '@/components/ui';
+import { BigButton } from '@/components/athletes';
+import { Input, Logo, Segmented, T, usePalette } from '@/components/ui';
 import { Role, useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
@@ -15,9 +16,10 @@ export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const coach = role === 'coach';
+  const parent = role === 'parent';
 
   const go = () => {
-    signIn(role, coach ? 'Coach Davis' : 'Jordan Miles');
+    signIn(role, coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles');
     router.replace('/');
   };
 
@@ -25,17 +27,18 @@ export default function SignIn() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: p.bg }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, maxWidth: 480, width: '100%', alignSelf: 'center' }}>
         <Logo size={28} />
-        <View style={{ backgroundColor: brand.blue, padding: 18, marginTop: 24, marginBottom: 20 }}>
-          <T kind="kicker" style={{ color: brand.black }}>{coach ? 'Coach portal >>' : 'Athlete-owned >>'}</T>
-          <T style={{ fontFamily: fonts.monoBold, fontSize: 24, lineHeight: 28, color: brand.black, textTransform: 'uppercase', marginTop: 6 }}>
-            {coach ? 'See how far your athletes are getting' : 'Strength and conditioning for the mind'}
+        <View style={{ backgroundColor: p.card, borderRadius: 14, padding: 18, marginTop: 24, marginBottom: 20 }}>
+          <T kind="label" style={{ color: brand.orange }}>{coach ? 'Coach dashboard' : parent ? 'Parent view' : 'Athlete-owned · coach-reinforced'}</T>
+          <T style={{ fontFamily: fonts.bodyMedium, fontSize: 26, lineHeight: 31, color: p.ink, marginTop: 8 }}>
+            {coach ? 'See how far your athletes are getting.' : parent ? "Follow your athlete's season." : 'Strength and conditioning for the mind.'}
           </T>
         </View>
 
         <Segmented<Role>
           options={[
-            ['athlete', "I'm an athlete"],
-            ['coach', "I'm a coach"],
+            ['athlete', 'Athlete'],
+            ['coach', 'Coach'],
+            ['parent', 'Parent'],
           ]}
           value={role}
           onChange={setRole}
@@ -48,11 +51,14 @@ export default function SignIn() {
           <Input value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry accessibilityLabel="Password" onSubmitEditing={go} />
         </View>
 
-        <Button title={coach ? 'Sign in as coach' : 'Sign in'} onPress={go} style={{ marginTop: 18 }} />
+        <BigButton title={coach ? 'Sign in as coach' : parent ? 'Sign in as parent' : 'Sign in'} onPress={go} style={{ marginTop: 18 }} />
         <T kind="mute" style={{ marginTop: 14, fontSize: 13 }}>
           {coach
             ? 'Demo: any email works. Real coach accounts are set up by invite, and coaches only see athletes on their own teams.'
-            : 'Demo: any email works. Your coach can see your module progress and workouts, not your journal.'}
+            : parent
+              ? "Demo: any email works. Parents link to their athlete by invite and see progress, not the athlete's journal."
+              : 'Demo: any email works. Your coach can see your module progress and workouts, not your journal.'}
+          {' Everyone joins the RSF community for their role when they sign up.'}
         </T>
       </ScrollView>
     </KeyboardAvoidingView>
