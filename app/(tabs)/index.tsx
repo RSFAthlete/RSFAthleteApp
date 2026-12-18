@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { openLink } from '@/lib/links';
 import { BigButton, DotGrid, MonoLabel, Panel, Pill, Ring, RosterRow, Stat } from '@/components/athletes';
+import { BriefingChat } from '@/components/BriefingChat';
 import { ParentHome } from '@/components/parent';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
@@ -112,10 +113,11 @@ function AthleteHome() {
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 30, color: p.ink, marginTop: 14, marginBottom: 12 }}>{`${hello}, ${first}.`}</Text>
 
-      <Panel onPress={() => router.push('/bot')}>
-        <T kind="strong" style={{ fontSize: 18, marginBottom: 6 }}>{'Daily briefing  ›'}</T>
-        <T style={{ color: p.mute, lineHeight: 24 }}>{`This week is ${next.title}. ${ws.learn.split('. ')[0]}. Before practice, say "${ws.cue}" and do your check-in after.`}</T>
-      </Panel>
+      <BriefingChat
+        briefing={`This week is ${next.title}. ${ws.learn.split('. ')[0]}. Before practice, say "${ws.cue}" and do your check-in after.`}
+        context={`Today the athlete is on Week ${next.id}, Module ${next.id} ${next.title}. Cue: "${ws.cue}". Today's tasks: 30-second check-in, 10-minute workout, say the cue at practice. ${todayDone.length} of 3 done. Check-in streak: ${streak} days.`}
+        suggestions={[`How do I use "${ws.cue}"?`, "I'm nervous for my next game", `Explain Module ${next.id} simply`]}
+      />
 
       <Panel style={{ marginTop: 6 }}>
         <MonoLabel color={brand.orange}>{`Week ${next.id} of 8 · This week's module`}</MonoLabel>

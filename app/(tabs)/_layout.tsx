@@ -138,11 +138,7 @@ export default function TabLayout() {
       {tab("athletes", "Roster")}
       {tab("modules", role === "parent" ? "Parent modules" : "Modules")}
       {tab("team", role === "coach" ? "Messages" : "Team")}
-      {tab("bot", "RSF Bot")}
       {tab("journal", "Journal")}
-      {tab("rewards", "Rewards")}
-      {tab("training", "Training")}
-      {tab("portal", "Community")}
       {tab("more", "More")}
     </Tabs>
   );

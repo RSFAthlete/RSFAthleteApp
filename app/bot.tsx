@@ -3,11 +3,11 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import type { ScrollViewInstance } from 'react-native';
 
 import { Button, Input, Row, T, usePalette } from '@/components/ui';
-import { askBot, botConfigured } from '@/lib/bot';
+import { askBot } from '@/lib/bot';
 import { botPrompts } from '@/lib/data';
 import { BotMsg, Role, useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
-import { Bubble } from './team';
+import { Bubble } from '@/app/(tabs)/team';
 
 const greeting: Record<Role, string> = {
   athlete: "Jordan, I'm the RSF Athlete bot. Pressure is inevitable. Response is trainable. What do you want to work on today?",
@@ -31,7 +31,7 @@ export default function Bot() {
     setText('');
     setBusy(true);
     try {
-      const reply = await askBot(role, next);
+      const reply = await askBot(role, next, { onText: (t) => setBot(role, [...next, { role: 'assistant', content: t }]) });
       setBot(role, [...next, { role: 'assistant', content: reply }]);
     } catch {
       setBot(role, [...next, { role: 'assistant', content: 'Something went wrong. Check your connection and try again.' }]);
@@ -62,9 +62,7 @@ export default function Bot() {
           </View>
         ) : null}
         <T kind="mute" style={{ fontSize: 12, marginTop: 8 }}>
-          {botConfigured
-            ? 'AI coaching, not a counselor or doctor. In a crisis in the US, call or text 988.'
-            : 'The bot is not connected yet. See the README to turn it on.'}
+          AI coaching, not a counselor or doctor. In a crisis in the US, call or text 988.
         </T>
       </ScrollView>
       <Row style={{ padding: 16 }}>

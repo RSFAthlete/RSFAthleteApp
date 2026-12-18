@@ -42,7 +42,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
-    const { role, messages } = (await req.json()) as { role: 'athlete' | 'coach' | 'parent'; messages: Msg[] };
+    const { role, messages, context } = (await req.json()) as { role: 'athlete' | 'coach' | 'parent'; messages: Msg[]; context?: string };
     const history = (messages ?? [])
       .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
       .slice(-20)
@@ -60,6 +60,7 @@ Deno.serve(async (req) => {
       system: [
         { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: AUDIENCE[role] ?? AUDIENCE.athlete },
+        ...(typeof context === 'string' && context ? [{ type: 'text' as const, text: `CONTEXT (what the app is showing): ${context.slice(0, 1000)}` }] : []),
       ],
       messages: history,
     });
