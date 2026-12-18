@@ -10,6 +10,8 @@ export type BotMsg = { role: 'user' | 'assistant'; content: string };
 export type CoachPost = { author: string; text: string; replies: number };
 
 type State = {
+  signedIn: boolean;
+  name: string;
   role: Role;
   progress: Record<number, number>; // module id -> percent complete
   workouts: Workout[];
@@ -20,6 +22,8 @@ type State = {
 
 // Sample starting state for the demo. Supabase becomes the source of truth later.
 const initial: State = {
+  signedIn: false,
+  name: '',
   role: 'athlete',
   progress: { 1: 100, 2: 100, 3: 60 },
   workouts: [
@@ -38,10 +42,12 @@ const initial: State = {
   bot: { athlete: [], coach: [] },
 };
 
-const KEY = 'rsf-state-v2';
+const KEY = 'rsf-state-v3';
 
 type Ctx = State & {
   setRole: (r: Role) => void;
+  signIn: (role: Role, name: string) => void;
+  signOut: () => void;
   setProgress: (id: number, pct: number) => void;
   addWorkout: (w: Workout) => void;
   sendTeamMessage: (text: string) => void;
@@ -75,6 +81,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       overallPct: Math.round(total / modules.length),
       doneCount: modules.filter((m) => (s.progress[m.id] ?? 0) >= 100).length,
       setRole: (role) => set((p) => ({ ...p, role })),
+      signIn: (role, name) => set((p) => ({ ...p, role, name, signedIn: true })),
+      signOut: () => set((p) => ({ ...p, signedIn: false })),
       setProgress: (id, pct) => set((p) => ({ ...p, progress: { ...p.progress, [id]: pct } })),
       addWorkout: (w) => set((p) => ({ ...p, workouts: [w, ...p.workouts] })),
       sendTeamMessage: (text) => set((p) => ({ ...p, teamChat: [...p.teamChat, { from: 'You', text, mine: true }] })),
@@ -83,6 +91,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, [s]);
 
+  // Wait for saved state so a signed-in user isn't bounced to the sign-in screen.
+  if (!loaded) return null;
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

@@ -47,13 +47,6 @@ export const sampleJournal = [
   { title: 'Season goals', kind: 'Google Doc', url: 'https://docs.google.com' },
 ];
 
-export const sampleTeamProgress = [
-  { name: 'Jordan M.', pct: 57 },
-  { name: 'Maya R.', pct: 75 },
-  { name: 'Chris T.', pct: 25 },
-  { name: 'Ava K.', pct: 12 },
-];
-
 export const toolkit = [
   { title: 'Session plans for all 8 modules', meta: 'PDF' },
   { title: 'Team discussion cards', meta: 'PDF' },

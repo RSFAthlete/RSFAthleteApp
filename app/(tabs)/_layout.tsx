@@ -1,9 +1,10 @@
-import { Link, Tabs } from 'expo-router';
+import { Link, Redirect, Tabs } from 'expo-router';
 import { SymbolView, SymbolViewProps } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 
 import { Logo, usePalette } from '@/components/ui';
 import { useStore } from '@/lib/store';
+import { initials } from '@/lib/team';
 import { brand, fonts } from '@/lib/theme';
 
 type Icon = SymbolViewProps['name'];
@@ -14,17 +15,19 @@ const icons: Record<string, Icon> = {
   bot: { ios: 'bubble.left.and.bubble.right', android: 'forum', web: 'forum' },
   training: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
   portal: { ios: 'graduationcap', android: 'school', web: 'school' },
+  athletes: { ios: 'chart.bar', android: 'leaderboard', web: 'leaderboard' },
 };
 
-// Which tabs each role sees. Coaches reach the toolkit from Home.
+// Which tabs each role sees. Coaches reach modules and the toolkit from the dashboard.
 const visible = {
   athlete: ['index', 'modules', 'team', 'bot', 'training'],
-  coach: ['index', 'modules', 'team', 'bot', 'portal'],
+  coach: ['index', 'athletes', 'team', 'bot', 'portal'],
 };
 
 export default function TabLayout() {
-  const { role } = useStore();
+  const { role, signedIn, name } = useStore();
   const p = usePalette();
+  if (!signedIn) return <Redirect href="/sign-in" />;
   const show = (name: string) => visible[role].includes(name);
 
   const tab = (name: string, title: string) => (
@@ -53,15 +56,16 @@ export default function TabLayout() {
           <Link href="/profile" asChild>
             <Pressable accessibilityLabel="Profile" style={{ marginRight: 16 }}>
               <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: brand.blue, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.mono, color: brand.black }}>{role === 'athlete' ? 'JM' : 'CD'}</Text>
+                <Text style={{ fontFamily: fonts.mono, color: brand.black }}>{initials(name || (role === 'athlete' ? 'Jordan Miles' : 'Coach Davis'))}</Text>
               </View>
             </Pressable>
           </Link>
         ),
       }}>
-      {tab('index', 'Home')}
+      {tab('index', role === 'coach' ? 'Dashboard' : 'Home')}
+      {tab('athletes', 'Roster')}
       {tab('modules', 'Modules')}
-      {tab('team', role === 'coach' ? 'Teams' : 'Team')}
+      {tab('team', role === 'coach' ? 'Messages' : 'Team')}
       {tab('bot', 'RSF Bot')}
       {tab('training', 'Training')}
       {tab('portal', 'Coaches')}

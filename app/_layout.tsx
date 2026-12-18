@@ -11,7 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
+import { useScheme } from '@/components/ui';
 import { StoreProvider } from '@/lib/store';
 import { brand, colors, fonts } from '@/lib/theme';
 
@@ -50,7 +50,7 @@ export default function RootLayout() {
 }
 
 function RootNav() {
-  const scheme = useColorScheme();
+  const scheme = useScheme();
   const p = colors[scheme];
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = { ...base, colors: { ...base.colors, primary: brand.blue, background: p.bg, card: p.bg, text: p.ink, border: p.line } };
@@ -63,6 +63,8 @@ function RootNav() {
         <Stack.Screen name="profile" options={{ title: 'Profile' }} />
         <Stack.Screen name="toolkit" options={{ title: 'Coaches toolkit' }} />
         <Stack.Screen name="workout" options={{ title: '10-minute workout' }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        <Stack.Screen name="athlete/[id]" options={{ title: 'Athlete' }} />
       </Stack>
     </ThemeProvider>
   );

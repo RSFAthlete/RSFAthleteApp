@@ -7,7 +7,7 @@ import { useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
 export default function Profile() {
-  const { role, setRole, progress, doneCount, workouts } = useStore();
+  const { role, setRole, signOut, progress, doneCount, workouts } = useStore();
   const athlete = role === 'athlete';
   return (
     <Screen>
@@ -50,6 +50,15 @@ export default function Profile() {
           router.back();
         }}
         style={{ marginTop: 12 }}
+      />
+      <Button
+        title="Sign out"
+        variant="ghost"
+        onPress={() => {
+          signOut();
+          router.replace('/sign-in');
+        }}
+        style={{ marginTop: 8 }}
       />
     </Screen>
   );

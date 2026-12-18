@@ -13,10 +13,17 @@ import {
 } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
+import { useStore } from '@/lib/store';
 import { brand, colors, fonts, Palette } from '@/lib/theme';
 
+// Coaches get the dark dashboard look; athletes follow the device setting.
+export function useScheme(): 'light' | 'dark' {
+  const device = useColorScheme();
+  return useStore().role === 'coach' ? 'dark' : device;
+}
+
 export function usePalette(): Palette {
-  return colors[useColorScheme()];
+  return colors[useScheme()];
 }
 
 export function Logo({ size = 20 }: { size?: number }) {
