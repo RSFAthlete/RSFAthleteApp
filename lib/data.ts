@@ -15,12 +15,12 @@ export type Module = {
 };
 
 export const modules: Module[] = [
-  { id: 1, title: '60 Second Comeback', summary: 'I bounce back in seconds.', driveVideoId: '1seWN_6VQdlji8ICFPr4EXNdY9fORssMJ' },
-  { id: 2, title: 'Cue Training', summary: 'One cue. Every rep.', driveVideoId: '1nK4MOySAzDowl0PPSS64-GGmbxhaTzrN' },
-  { id: 3, title: 'Confidence Through Preparation', summary: 'I did the work. I trust it.', driveVideoId: '1v0S6Er3-G5KWZ01cT-4hrnhth9Qskzls' },
-  { id: 4, title: 'Game Speed Breath', summary: 'Breathe first, then play.', driveVideoId: '1BcuaeBfA-uqUO2EXqhn3iTZEWw6WXkEA' },
+  { id: 1, title: '60 Second Comeback', summary: 'I bounce back in seconds.', driveVideoId: '1seWN_6VQdlji8ICFPr4EXNdY9fORssMJ', videoFile: 'videos/module-1.mp4' },
+  { id: 2, title: 'Cue Training', summary: 'One cue. Every rep.', driveVideoId: '1nK4MOySAzDowl0PPSS64-GGmbxhaTzrN', videoFile: 'videos/module-2.mp4' },
+  { id: 3, title: 'Confidence Through Preparation', summary: 'I did the work. I trust it.', driveVideoId: '1v0S6Er3-G5KWZ01cT-4hrnhth9Qskzls', videoFile: 'videos/module-3.mp4' },
+  { id: 4, title: 'Game Speed Breath', summary: 'Breathe first, then play.', driveVideoId: '1BcuaeBfA-uqUO2EXqhn3iTZEWw6WXkEA', videoFile: 'videos/module-4.mp4' },
   { id: 5, title: 'Mental Workout', summary: 'What I picture, I play.', driveVideoId: '1wlWqsPsz7YLsuPPwlVVVAQAjyh-Hg4mx', videoFile: 'videos/module-5.mp4' },
-  { id: 6, title: 'Goal Setting', summary: 'Win the day. Stack the days.', driveVideoId: '1JJBJMXdheab23rL8b5Kya07nLf0JOwmZ' },
+  { id: 6, title: 'Goal Setting', summary: 'Win the day. Stack the days.', driveVideoId: '1JJBJMXdheab23rL8b5Kya07nLf0JOwmZ', videoFile: 'videos/module-6.mp4' },
   { id: 7, title: 'One Improvement', summary: 'Mistakes teach me. I find the fix.', driveVideoId: '1h_C-cCKSrxddARHgc7BvAF-pOikfQks_' },
   { id: 8, title: 'Self Talk', summary: 'I am the player I say I am.', driveVideoId: '1gmNw12Hr7LkkfRdMNrhcmw4mV_A7Bhnc' },
 ];
