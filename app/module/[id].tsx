@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Chip, Input, Screen, T, usePalette } from '@/components/ui';
-import { modules, videoUrl } from '@/lib/data';
+import { OpenInDrive, VideoPlayer } from '@/components/VideoPlayer';
+import { modules, videoUrl, worksheetsPdf } from '@/lib/data';
 import { worksheets } from '@/lib/worksheets';
 import { useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
@@ -36,16 +37,13 @@ export default function ModuleScreen() {
         </View>
       ) : null}
 
-      {/* TODO: once videos are on Vimeo, play inline with a WebView embed and mark progress on the player's "ended" event. */}
-      <Pressable onPress={() => WebBrowser.openBrowserAsync(videoUrl(m))} style={s.video} accessibilityRole="button" accessibilityLabel={`Play ${m.title} video`}>
-        <View style={s.play}><Text style={{ fontSize: 24, color: brand.black }}>▶</Text></View>
-        <Text style={s.videoTag}>RSF / ATHLETE</Text>
-      </Pressable>
+      <VideoPlayer driveId={m.driveVideoId} title={`Module ${m.id}: ${m.title}`} />
+      <OpenInDrive driveId={m.driveVideoId} />
 
       <View style={s.media}>
         <Tile label="Video" meta="Watch" onPress={() => WebBrowser.openBrowserAsync(videoUrl(m))} border={p.line} bg={p.card} />
         <Tile label="Podcast" meta="Soon" onPress={() => (m.podcastUrl ? WebBrowser.openBrowserAsync(m.podcastUrl) : soon('Podcast'))} border={p.line} bg={p.card} />
-        <Tile label="PDF" meta="Workbook" onPress={() => (m.pdfUrl ? WebBrowser.openBrowserAsync(m.pdfUrl) : soon('PDF workbook'))} border={p.line} bg={p.card} />
+        <Tile label="PDF" meta="Worksheet" onPress={() => WebBrowser.openBrowserAsync(m.pdfUrl ?? worksheetsPdf)} border={p.line} bg={p.card} />
       </View>
 
       {w && w.steps.length ? (

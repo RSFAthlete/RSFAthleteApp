@@ -1,5 +1,7 @@
 // Content for the 8-week RSF Athlete program.
-// Video IDs point at the current Google Drive files; replace with Vimeo IDs once uploaded.
+// Videos: Matt's new 16x9 cuts (Drive folder 1XrWs2eHHfbotTiVR_wjGdsajeWaV7KWC, Dec 2026) for modules 1-6 and the intro.
+// Modules 7-8 and the welcome video still point at the November "Updated Base Videos" until new cuts arrive.
+// Replace with Vimeo IDs once uploaded.
 
 export type Module = {
   id: number;
@@ -12,22 +14,27 @@ export type Module = {
 };
 
 export const modules: Module[] = [
-  { id: 1, title: '60 Second Comeback', summary: 'I bounce back in seconds.', driveVideoId: '1j7JgIn2-osuAbGDN-4i9Koe-A3oL0OMd' },
-  { id: 2, title: 'Cue Training', summary: 'One cue. Every rep.', driveVideoId: '1GnBjdqlEX80HP449qqs8WbVVzJggCJFg' },
-  { id: 3, title: 'Confidence Through Preparation', summary: 'I did the work. I trust it.', driveVideoId: '10xGJOpau7fsouc1wHPl_XsDuAHrbZRHE' },
-  { id: 4, title: 'Game Speed Breath', summary: 'Breathe first, then play.', driveVideoId: '1njNz-LX2L-oKLoVTQ1cn9bErliokeO8q' },
-  { id: 5, title: 'Mental Workout', summary: 'What I picture, I play.', driveVideoId: '17pFvTXQ4dIB6d3upm7Kt9hawYqtb-b1u' },
-  { id: 6, title: 'Goal Setting', summary: 'Win the day. Stack the days.', driveVideoId: '1bHDAWAIOK9m_FKyCJaZCuMLkI4QswGhT' },
+  { id: 1, title: '60 Second Comeback', summary: 'I bounce back in seconds.', driveVideoId: '1seWN_6VQdlji8ICFPr4EXNdY9fORssMJ' },
+  { id: 2, title: 'Cue Training', summary: 'One cue. Every rep.', driveVideoId: '1nK4MOySAzDowl0PPSS64-GGmbxhaTzrN' },
+  { id: 3, title: 'Confidence Through Preparation', summary: 'I did the work. I trust it.', driveVideoId: '1v0S6Er3-G5KWZ01cT-4hrnhth9Qskzls' },
+  { id: 4, title: 'Game Speed Breath', summary: 'Breathe first, then play.', driveVideoId: '1BcuaeBfA-uqUO2EXqhn3iTZEWw6WXkEA' },
+  { id: 5, title: 'Mental Workout', summary: 'What I picture, I play.', driveVideoId: '1wlWqsPsz7YLsuPPwlVVVAQAjyh-Hg4mx' },
+  { id: 6, title: 'Goal Setting', summary: 'Win the day. Stack the days.', driveVideoId: '1JJBJMXdheab23rL8b5Kya07nLf0JOwmZ' },
   { id: 7, title: 'One Improvement', summary: 'Mistakes teach me. I find the fix.', driveVideoId: '1h_C-cCKSrxddARHgc7BvAF-pOikfQks_' },
   { id: 8, title: 'Self Talk', summary: 'I am the player I say I am.', driveVideoId: '1gmNw12Hr7LkkfRdMNrhcmw4mV_A7Bhnc' },
 ];
 
 export const introVideos = [
   { title: 'Welcome to RSF Athlete', driveVideoId: '1nI3ZedXiCWkO8rDfwMZc-sQAaaSaWiGC' },
-  { title: 'Introduction', driveVideoId: '1MDouYWDdJSYe5yJw40goEbGd9-bifXF3' },
+  { title: 'Introduction', driveVideoId: '16UOL11bN0m5yru078_hhTD1n4D5vyEbM' },
 ];
 
 export const driveUrl = (id: string) => `https://drive.google.com/file/d/${id}/view`;
+export const drivePreview = (id: string) => `https://drive.google.com/file/d/${id}/preview`;
+
+// PDFs from the same Drive folder.
+export const worksheetsPdf = driveUrl('1tU8nQKf-2SNXjBpxDaMiXANpa9OijfE_'); // all 8 module worksheets
+export const coachesToolkitPdf = driveUrl('1mgJF-G9hP0srYy9Nd9tHwb-tzKpBMWbP');
 export const videoUrl = (m: { driveVideoId: string; vimeoId?: string }) =>
   m.vimeoId ? `https://player.vimeo.com/video/${m.vimeoId}` : driveUrl(m.driveVideoId);
 
@@ -47,7 +54,9 @@ export const sampleJournal = [
   { title: 'Season goals', kind: 'Google Doc', url: 'https://docs.google.com' },
 ];
 
-export const toolkit = [
+export const toolkit: { title: string; meta: string; url?: string }[] = [
+  { title: 'RSF Athlete Coaches Toolkit', meta: 'PDF', url: coachesToolkitPdf },
+  { title: 'Athlete worksheets, all 8 modules', meta: 'PDF', url: worksheetsPdf },
   { title: 'Session plans for all 8 modules', meta: 'PDF' },
   { title: 'Team discussion cards', meta: 'PDF' },
   { title: 'Parent intro letter', meta: 'Editable doc' },

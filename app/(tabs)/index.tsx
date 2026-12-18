@@ -113,6 +113,7 @@ function AthleteHome() {
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 22, color: p.ink, marginTop: 8 }}>{`Module ${String(next.id).padStart(2, '0')} — ${next.title}`}</Text>
         <T kind="mute" style={{ marginTop: 4, marginBottom: 12 }}>{`${next.summary} · +250 XP`}</T>
         <BigButton title={`${(progress[next.id] ?? 0) ? 'Continue' : 'Start'} module · ${progress[next.id] ?? 0}%`} onPress={() => router.push(`/module/${next.id}`)} />
+        <BigButton title={`▶  Watch the Module ${next.id} video`} tone="plain" onPress={() => router.push(`/module/${next.id}`)} style={{ marginTop: 8, borderWidth: 1, borderColor: p.line }} />
       </Panel>
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 26, color: p.ink, marginTop: 18 }}>My Day</Text>
