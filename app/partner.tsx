@@ -8,7 +8,7 @@ import { BLOCK_PRICE, BLOCK_SEATS, INDIVIDUAL_PRICE, money, partner as sample, S
 import { useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
-// RSF partner program: independent mental performance coaches buy 50-seat blocks wholesale ($2,500)
+// RSF partner program: independent mental performance coaches buy 50-seat blocks wholesale ($3,000)
 // and include RSF in their own paid coaching at a price they set. They see client progress, never journals.
 export default function Partner() {
   const p = usePalette();

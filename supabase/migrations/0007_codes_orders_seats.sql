@@ -9,8 +9,9 @@ create table public.team_codes (
   coach_id uuid references public.profiles on delete set null,
   payee_name text not null,                     -- e.g. 'Lincoln HS Athletic Boosters' (never the coach personally)
   stripe_account_id text,                       -- the payee's Stripe Connect account, once onboarded
-  discount_pct smallint not null default 10 check (discount_pct between 0 and 50),
+  discount_pct smallint not null default 0 check (discount_pct between 0 and 50),
   share_pct smallint not null default 20 check (share_pct between 0 and 50),
+  min_athletes smallint not null default 11,      -- the share starts once this many athletes join (then counts all of them)
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -21,7 +22,7 @@ create table public.orders (
   buyer_id uuid references public.profiles on delete set null,
   kind text not null check (kind in ('individual', 'seats')),
   team_code text references public.team_codes,
-  seats int check (seats is null or seats >= 1),
+  seats int check (seats is null or (seats >= 50 and seats % 50 = 0)),  -- wholesale comes in 50-seat blocks
   amount_cents int not null check (amount_cents >= 0),
   share_cents int not null default 0,          -- owed to the code's payee
   stripe_checkout_id text unique,

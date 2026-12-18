@@ -1,53 +1,44 @@
-// Pricing model (Matt's prices, 2026-12-18).
-// 1) Full program, $239: an athlete or family buys on their own. With a team code they get a discount and their team earns a share.
-// 2) Program only, $139 per athlete: a team or a parent buys the program.
-// 3) Wholesale, $2,500 per 50-seat block ($50 a seat): clubs, schools and partner coaches. Partner coaches
-//    (independent mental performance coaches) bundle seats into their own coaching and set their own price.
+// Pricing model (Matt, 2026-12-18). Athletes and parents only ever see $239.
+// 1) Individuals: $239 for the full program.
+// 2) Independent teams of 11 or more: families pay the same $239 with the team's code, and 20% ($47.80) goes back
+//    to that team as a fundraiser once 11 athletes have joined.
+// 3) Wholesale (facilities, organizations, independent coaches): $3,000 per 50 seats ($60 a seat). They charge
+//    their athletes whatever they want, or include RSF in their own coaching. Their athletes join with a code.
 // Payments would run through Stripe on the web; team shares are paid out with Stripe Connect to the team or
 // booster club (never to a coach personally). Nothing here charges money yet.
 
-export const INDIVIDUAL_PRICE = 239; // full program, bought by an athlete or family
-export const PROGRAM_ONLY_PRICE = 139; // per athlete, when a team or parent buys
+export const INDIVIDUAL_PRICE = 239; // the only price an athlete or parent sees
+export const TEAM_SHARE_PCT = 20; // of a family's $239, back to the team that shared its code
+export const TEAM_MIN = 11; // the team share starts once this many athletes have joined with the code (counts all of them)
 export const BLOCK_SEATS = 50;
-export const BLOCK_PRICE = 2500; // wholesale and partner coaches
-export const SEAT_PRICE = BLOCK_PRICE / BLOCK_SEATS; // $50
+export const BLOCK_PRICE = 3000; // wholesale, facilities and independent coaches
+export const SEAT_PRICE = BLOCK_PRICE / BLOCK_SEATS; // $60
 
 export type TeamCode = {
   code: string;
   team: string;
   coach: string;
   payee: string; // who receives the team share: the team account or booster club
-  discountPct: number; // off the family's price
+  discountPct: number; // off the family's price (0: families pay the full $239)
   sharePct: number; // of what the family paid, to the payee
 };
 
 export const teamCodes: TeamCode[] = [
-  { code: 'VSOC24', team: 'Varsity Soccer', coach: 'Coach Davis', payee: 'Lincoln HS Athletic Boosters', discountPct: 10, sharePct: 20 },
-  { code: 'LHSBB', team: 'Lincoln HS Basketball', coach: 'Coach Reyes', payee: 'Lincoln HS Athletic Boosters', discountPct: 10, sharePct: 20 },
-  { code: 'FCU12', team: 'FC United U12', coach: 'Coach Park', payee: 'FC United Club', discountPct: 10, sharePct: 20 },
+  { code: 'VSOC24', team: 'Varsity Soccer', coach: 'Coach Davis', payee: 'Lincoln HS Athletic Boosters', discountPct: 0, sharePct: TEAM_SHARE_PCT },
+  { code: 'LHSBB', team: 'Lincoln HS Basketball', coach: 'Coach Reyes', payee: 'Lincoln HS Athletic Boosters', discountPct: 0, sharePct: TEAM_SHARE_PCT },
+  { code: 'FCU12', team: 'FC United U12', coach: 'Coach Park', payee: 'FC United Club', discountPct: 0, sharePct: TEAM_SHARE_PCT },
 ];
 
-export const findCode = (c: string) => teamCodes.find((t) => t.code === c.trim().toUpperCase().replace(/^RSF-/, ''));
+export const findCode = (c: string) => teamCodes.find((t) => t.code === c.trim().toUpperCase().replace(/^RSF-?/, '').replace(/[^A-Z0-9]/g, ''));
 
 export const priceWithCode = (t: TeamCode) => Math.round(INDIVIDUAL_PRICE * (1 - t.discountPct / 100) * 100) / 100;
 export const shareOf = (t: TeamCode) => Math.round(priceWithCode(t) * (t.sharePct / 100) * 100) / 100;
 
-// Cheapest way to cover n athletes: whole 50-seat blocks, plus $139 seats for the rest
-// (or one more block once the extra seats would cost more than a block).
+// Wholesale comes in whole 50-seat blocks.
 export function quote(n: number) {
-  let blocks = Math.floor(n / BLOCK_SEATS);
-  let single = n - blocks * BLOCK_SEATS;
-  if (single * PROGRAM_ONLY_PRICE >= BLOCK_PRICE) {
-    blocks += 1;
-    single = 0;
-  }
-  return { blocks, single, seats: blocks * BLOCK_SEATS + single, total: blocks * BLOCK_PRICE + single * PROGRAM_ONLY_PRICE };
+  const blocks = Math.max(1, Math.ceil(n / BLOCK_SEATS));
+  return { blocks, seats: blocks * BLOCK_SEATS, total: blocks * BLOCK_PRICE };
 }
-
-export const seatTiers = [
-  { id: 'team', price: PROGRAM_ONLY_PRICE, label: 'Program only', unit: 'per athlete', who: 'A team or parent group, any size' },
-  { id: 'block', price: BLOCK_PRICE, label: `Wholesale · ${BLOCK_SEATS} seats`, unit: `$${SEAT_PRICE} a seat`, who: 'Clubs, schools, leagues and partner coaches' },
-];
 
 // Partner coach (sample): an independent mental performance coach who resells RSF inside their own program.
 export const partner = {

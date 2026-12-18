@@ -1,18 +1,19 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { BigButton, MonoLabel, Panel } from '@/components/athletes';
 import { Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { plans } from '@/lib/plans';
-import { findCode, INDIVIDUAL_PRICE, money, PROGRAM_ONLY_PRICE, priceWithCode, shareOf } from '@/lib/pricing';
+import { findCode, INDIVIDUAL_PRICE, money, priceWithCode, shareOf, TEAM_MIN } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
 export default function Plans() {
   const p = usePalette();
   const { plan, setPlan, role } = useStore();
-  const [code, setCode] = useState('');
+  const params = useLocalSearchParams<{ code?: string }>();
+  const [code, setCode] = useState(typeof params.code === 'string' ? params.code : '');
   const team = code.trim() ? findCode(code) : undefined;
   const done = (id: 'individual' | 'team') => {
     setPlan(id);
@@ -26,7 +27,7 @@ export default function Plans() {
       <MonoLabel>Get the full program</MonoLabel>
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 30, color: p.ink, marginTop: 4, marginBottom: 12 }}>Choose how to join</Text>
 
-      {plans.map((x) => {
+      {plans.filter((x) => x.id === 'individual' || role === 'coach').map((x) => {
         const current = plan === x.id;
         const individual = x.id === 'individual';
         return (
@@ -36,7 +37,7 @@ export default function Plans() {
                 <T kind="strong" style={{ fontSize: 20 }}>{x.name}</T>
                 <T kind="mute" style={{ fontSize: 13 }}>{x.per}</T>
               </View>
-              {individual && team ? (
+              {individual && team && team.discountPct > 0 ? (
                 <View style={{ alignItems: 'flex-end' }}>
                   <Text style={{ fontFamily: fonts.body, fontSize: 15, color: p.mute, textDecorationLine: 'line-through' }}>{money(INDIVIDUAL_PRICE)}</Text>
                   <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 28, color: brand.orange }}>{money(priceWithCode(team))}</Text>
@@ -58,7 +59,7 @@ export default function Plans() {
                 {team ? (
                   <View style={{ borderRadius: 12, padding: 10, marginTop: 8, backgroundColor: 'rgba(202,214,50,0.16)' }}>
                     <T kind="strong" style={{ fontSize: 14 }}>{`${team.team} · ${team.coach}`}</T>
-                    <T style={{ fontSize: 13 }}>{`You save ${team.discountPct}%, and ${money(shareOf(team))} goes to ${team.payee}.`}</T>
+                    <T style={{ fontSize: 13 }}>{`${money(shareOf(team))} of your ${money(priceWithCode(team))} goes to ${team.payee} as a team fundraiser once ${TEAM_MIN} athletes from the team join.`}</T>
                   </View>
                 ) : code.trim().length >= 4 ? (
                   <T kind="mute" style={{ fontSize: 13, marginTop: 6 }}>We do not know that code. Check with your coach. Try VSOC24 in the demo.</T>
@@ -71,15 +72,11 @@ export default function Plans() {
             ) : !individual ? (
               role === 'coach' ? (
                 <View style={{ gap: 8 }}>
-                  <BigButton title="Buy seats for my team" onPress={() => router.push('/seats')} />
-                  <BigButton title="50 seats for $2,500 (clubs and schools)" tone="plain" onPress={() => router.push('/org')} style={{ borderWidth: 1, borderColor: p.line }} />
+                  <BigButton title="Buy wholesale seats" onPress={() => router.push('/org')} />
                   <BigButton title="Independent coach? Become a partner" tone="plain" onPress={() => router.push('/partner')} style={{ borderWidth: 1, borderColor: p.line }} />
                 </View>
               ) : (
-                <View style={{ gap: 8 }}>
-                  {role === 'parent' ? <BigButton title={`Buy for my athlete · ${money(PROGRAM_ONLY_PRICE)}`} onPress={() => done('team')} /> : null}
-                  <BigButton title="My team has seats: ask my coach" tone={role === 'parent' ? 'plain' : undefined} onPress={() => done('team')} style={role === 'parent' ? { borderWidth: 1, borderColor: p.line } : undefined} />
-                </View>
+                <BigButton title="My team has seats: ask my coach" onPress={() => done('team')} />
               )
             ) : (
               <BigButton title={`Buy for ${money(team ? priceWithCode(team) : INDIVIDUAL_PRICE)}`} onPress={() => done('individual')} />
@@ -87,6 +84,13 @@ export default function Plans() {
           </Panel>
         );
       })}
+      {role !== 'coach' && plan !== 'team' ? (
+        <Panel>
+          <T kind="strong">Got a seat from your club or coach?</T>
+          <T kind="mute" style={{ fontSize: 13, marginBottom: 8 }}>If your club, facility or coach gave you a code, you are already covered.</T>
+          <BigButton title="I have a seat" tone="plain" onPress={() => done('team')} style={{ borderWidth: 1, borderColor: p.line }} />
+        </Panel>
+      ) : null}
       {role === 'coach' ? (
         <Panel onPress={() => router.push('/fundraiser')} tone="light">
           <MonoLabel color={brand.orange}>Team fundraiser</MonoLabel>

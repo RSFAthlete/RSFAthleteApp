@@ -4,10 +4,11 @@ import { Text, View } from 'react-native';
 
 import { BigButton, MonoLabel, Panel } from '@/components/athletes';
 import { Input, Row, Screen, T, usePalette } from '@/components/ui';
-import { BLOCK_PRICE, BLOCK_SEATS, money, PROGRAM_ONLY_PRICE, quote, seatTiers } from '@/lib/pricing';
+import { BLOCK_PRICE, BLOCK_SEATS, INDIVIDUAL_PRICE, money, quote, SEAT_PRICE } from '@/lib/pricing';
 import { brand, fonts } from '@/lib/theme';
 
-// RSF for organizations: program-only seats ($139) or 50-seat wholesale blocks ($2,500), an estimate, and a quote request.
+// Wholesale for facilities, clubs, schools and independent coaches: 50-seat blocks at $3,000 ($60 a seat).
+// Athletes join with the buyer's code and never see this price; the buyer charges what they want.
 export default function Org() {
   const p = usePalette();
   const [seats, setSeats] = useState('60');
@@ -19,8 +20,7 @@ export default function Org() {
   const n = Math.max(0, parseInt(seats.replace(/\D/g, ''), 10) || 0);
   const q = quote(n);
   const ready = org.trim() && contact.trim() && email.includes('@') && n >= 1;
-  const breakdown = [q.blocks ? `${q.blocks} × ${BLOCK_SEATS}-seat block (${money(q.blocks * BLOCK_PRICE)})` : '', q.single ? `${q.single} × ${money(PROGRAM_ONLY_PRICE)}` : ''].filter(Boolean).join(' + ');
-  const estimate = n >= 1 ? `${breakdown} = ${money(q.total)}${q.seats > n ? ` (${q.seats} seats)` : ''}` : 'Enter how many athletes.';
+  const estimate = n >= 1 ? `${q.blocks} × ${BLOCK_SEATS} seats × ${money(BLOCK_PRICE)} = ${money(q.total)} (${q.seats} seats)` : 'Enter how many athletes.';
 
   return (
     <Screen>
@@ -35,28 +35,24 @@ export default function Org() {
         <Text style={{ fontFamily: fonts.body, fontSize: 13, color: '#3d3d3a', marginTop: 2 }}>Modules 1 and 2 for up to 25 athletes, plus Coaches Corner. Ask in the quote form below.</Text>
       </Panel>
 
-      {seatTiers.map((t) => {
-        const on = t.id === 'block' ? q.blocks > 0 : q.blocks === 0 && n > 0;
-        return (
-          <Panel key={t.id} tone={on ? 'alert' : 'dark'}>
-            <Row>
-              <View style={{ flex: 1 }}>
-                <T kind="strong" style={{ fontSize: 18 }}>{t.label}</T>
-                <T kind="mute" style={{ fontSize: 13 }}>{t.who}</T>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 26, color: brand.orange }}>{money(t.price)}</Text>
-                <T kind="mute" style={{ fontSize: 12 }}>{t.unit}</T>
-              </View>
-            </Row>
-          </Panel>
-        );
-      })}
+      <Panel tone="alert">
+        <Row>
+          <View style={{ flex: 1 }}>
+            <T kind="strong" style={{ fontSize: 18 }}>{`Wholesale · ${BLOCK_SEATS} seats`}</T>
+            <T kind="mute" style={{ fontSize: 13 }}>Facilities, clubs, schools and independent coaches</T>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 26, color: brand.orange }}>{money(BLOCK_PRICE)}</Text>
+            <T kind="mute" style={{ fontSize: 12 }}>{`${money(SEAT_PRICE)} a seat`}</T>
+          </View>
+        </Row>
+        <T style={{ fontSize: 13, marginTop: 10 }}>{`Charge your athletes whatever you want, or include RSF in your own coaching. Your athletes join with your code, and the only price they ever see is ${money(INDIVIDUAL_PRICE)}. At ${money(INDIVIDUAL_PRICE)} a seat you keep ${money(INDIVIDUAL_PRICE - SEAT_PRICE)} each, ${money((INDIVIDUAL_PRICE - SEAT_PRICE) * BLOCK_SEATS)} on a full block.`}</T>
+      </Panel>
 
       <Panel onPress={() => router.push('/partner')} tone="light">
         <MonoLabel color={brand.orange}>Mental performance coach?</MonoLabel>
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 18, color: brand.black, marginTop: 4 }}>{'Become an RSF partner coach  ›'}</Text>
-        <Text style={{ fontFamily: fonts.body, fontSize: 13, color: '#3d3d3a', marginTop: 2 }}>Buy 50 seats wholesale, include RSF in your own program and set your own price.</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 13, color: '#3d3d3a', marginTop: 2 }}>{`Buy ${BLOCK_SEATS} seats for ${money(BLOCK_PRICE)}, include RSF in your own program and set your own price.`}</Text>
       </Panel>
 
       <Panel>
@@ -75,7 +71,7 @@ export default function Org() {
 
       <Panel>
         <MonoLabel style={{ marginBottom: 8 }}>Buy now by card</MonoLabel>
-        <T kind="mute" style={{ fontSize: 13, marginBottom: 8 }}>{`We price it the cheapest way: ${BLOCK_SEATS}-seat blocks first, then ${money(PROGRAM_ONLY_PRICE)} seats. Seats show up in Team access right away.`}</T>
+        <T kind="mute" style={{ fontSize: 13, marginBottom: 8 }}>{`Seats come in blocks of ${BLOCK_SEATS}. They show up in Team access right away.`}</T>
         <Input value={seats} onChangeText={setSeats} placeholder="Number of athletes" keyboardType="number-pad" accessibilityLabel="Seats to buy" style={{ borderRadius: 14 }} />
         <T style={{ fontSize: 14, marginTop: 8 }}>{estimate}</T>
         {bought ? (

@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Avatar, MonoLabel, Panel, Stat } from '@/components/athletes';
 import { Row, Screen, T, usePalette } from '@/components/ui';
-import { findCode, INDIVIDUAL_PRICE, money, priceWithCode, sampleSales, shareOf } from '@/lib/pricing';
+import { findCode, money, TEAM_MIN, priceWithCode, sampleSales, shareOf } from '@/lib/pricing';
 import { brand, fonts } from '@/lib/theme';
 
 // Coach view of their team code: families who joined with it and what the team has earned.
@@ -15,11 +15,12 @@ export default function Fundraiser() {
   const [copied, setCopied] = useState(false);
   const [asked, setAsked] = useState(false);
   const sales = sampleSales.length;
-  const raised = sales * shareOf(t);
-  const pending = sampleSales.filter((s) => s.date >= '2026-12-01').length * shareOf(t);
+  const unlocked = sales >= TEAM_MIN;
+  const raised = unlocked ? sales * shareOf(t) : 0;
+  const pending = unlocked ? sampleSales.filter((s) => s.date >= '2026-12-01').length * shareOf(t) : 0;
 
   const copy = () => {
-    const text = `Join RSF Athlete with our team code ${t.code}: you save ${t.discountPct}% and ${t.sharePct}% goes to ${t.payee}.`;
+    const text = `Join RSF Athlete with our team code ${t.code}. It's ${money(priceWithCode(t))} for the full program, and ${t.sharePct}% (${money(shareOf(t))}) goes to ${t.payee} once ${TEAM_MIN} of us join.`;
     (globalThis as { navigator?: { clipboard?: { writeText: (s: string) => Promise<void> } } }).navigator?.clipboard?.writeText(text).catch(() => {});
     setCopied(true);
   };
@@ -34,7 +35,7 @@ export default function Fundraiser() {
         <MonoLabel color="#5E5E5B">Your team code</MonoLabel>
         <Text style={{ fontFamily: fonts.monoBold, fontSize: 40, color: brand.black, letterSpacing: 2, marginTop: 4 }}>{t.code}</Text>
         <Text style={{ fontFamily: fonts.body, fontSize: 14, color: '#3d3d3a', marginTop: 4 }}>
-          {`Families pay ${money(priceWithCode(t))} instead of ${money(INDIVIDUAL_PRICE)}. ${money(shareOf(t))} of every sale goes to ${t.payee}.`}
+          {`Families pay ${money(priceWithCode(t))} with your code. Once ${TEAM_MIN} athletes join, ${t.sharePct}% (${money(shareOf(t))}) of every sale goes to ${t.payee}, counting the first ${TEAM_MIN} too.`}
         </Text>
         <Pressable onPress={copy} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 12, backgroundColor: brand.black, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9 }}>
           <Text style={{ fontFamily: fonts.bodyMedium, color: brand.offWhite }}>{copied ? 'Copied ✓' : 'Copy message for families'}</Text>
@@ -42,7 +43,7 @@ export default function Fundraiser() {
       </Panel>
 
       <Row style={{ gap: 8, marginBottom: 10 }}>
-        <Stat label="Families joined" value={String(sales)} />
+        <Stat label="Families joined" value={String(sales)} of={unlocked ? undefined : String(TEAM_MIN)} />
         <Stat label="Raised for team" value={money(raised)} />
       </Row>
 

@@ -6,6 +6,7 @@ import { BigButton } from '@/components/athletes';
 import { Input, Logo, Segmented, T, usePalette } from '@/components/ui';
 import { loadSaved, signInReal, signUpReal } from '@/lib/backend';
 import { backendOn } from '@/lib/config';
+import { findCode } from '@/lib/pricing';
 import { Role, useStore } from '@/lib/store';
 import { brand, fonts, skyBgFor } from '@/lib/theme';
 
@@ -35,8 +36,12 @@ export default function SignIn() {
 
   const demo = () => {
     const fallback = partner ? 'Alex Rivera' : coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles';
-    signIn(role, signUp && name.trim() ? name.trim() : fallback, role === 'athlete' && signUp ? { minor: minor === 'yes', parentEmail: parentEmail.trim(), plan: access === 'code' ? 'team' : 'none' } : { partner });
-    router.replace(signUp && role === 'athlete' && access === 'buy' ? '/plans' : signUp && partner ? '/partner' : '/');
+    // A team fundraiser code still means buying the $239 program (the team gets 20%); any other code is a wholesale seat.
+    const fundraiser = signUp && role === 'athlete' && access === 'code' ? findCode(code) : undefined;
+    const covered = access === 'code' && !fundraiser;
+    signIn(role, signUp && name.trim() ? name.trim() : fallback, role === 'athlete' && signUp ? { minor: minor === 'yes', parentEmail: parentEmail.trim(), plan: covered ? 'team' : 'none' } : { partner });
+    if (fundraiser) router.replace({ pathname: '/plans', params: { code: fundraiser.code } });
+    else router.replace(signUp && role === 'athlete' && access === 'buy' ? '/plans' : signUp && partner ? '/partner' : '/');
   };
 
   const go = async () => {
@@ -63,10 +68,12 @@ export default function SignIn() {
       const prof = await signInReal(email, password);
       const saved = await loadSaved();
       // A real account starts from its own saved data, not the demo's sample history.
-      hydrate({ progress: saved?.progress ?? {}, entries: saved?.entries ?? [], checkIns: [], xp: 0, journal: {}, workouts: [], myDay: { date: '', done: [] }, cart: {}, minor: role === 'athlete' && signUp ? minor === 'yes' : false, parentEmail: signUp ? parentEmail.trim() : '', plan: signUp && role === 'athlete' && access === 'buy' ? 'none' : 'team' });
+      hydrate({ progress: saved?.progress ?? {}, entries: saved?.entries ?? [], checkIns: [], xp: 0, journal: {}, workouts: [], myDay: { date: '', done: [] }, cart: {}, minor: role === 'athlete' && signUp ? minor === 'yes' : false, parentEmail: signUp ? parentEmail.trim() : '', plan: signUp && role === 'athlete' && (access === 'buy' || findCode(code)) ? 'none' : 'team' });
       // Partner status will come from profiles.partner_status (migration 0008) once it is applied.
       signIn(prof.role, prof.full_name, { partner: prof.role === 'coach' && partner });
-      router.replace(signUp && prof.role === 'athlete' && access === 'buy' ? '/plans' : signUp && partner ? '/partner' : '/');
+      const fundraiser = signUp && prof.role === 'athlete' && access === 'code' ? findCode(code) : undefined;
+      if (fundraiser) router.replace({ pathname: '/plans', params: { code: fundraiser.code } });
+      else router.replace(signUp && prof.role === 'athlete' && access === 'buy' ? '/plans' : signUp && partner ? '/partner' : '/');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -134,7 +141,7 @@ export default function SignIn() {
               ) : null}
               <T kind="label" style={{ marginTop: 6 }}>How are you joining?</T>
               <Segmented options={[['code', 'Team code'], ['buy', 'Buy my own']]} value={access} onChange={setAccess} />
-              {access === 'code' ? <Input value={code} onChangeText={setCode} placeholder="e.g. RSF-VSOC-24" autoCapitalize="characters" accessibilityLabel="Team code" /> : null}
+              {access === 'code' ? <Input value={code} onChangeText={setCode} placeholder="Code from your team, club or coach" autoCapitalize="characters" accessibilityLabel="Team code" /> : null}
             </>
           ) : null}
           {signUp && parent ? <T kind="mute" style={{ fontSize: 13 }}>Parents join from the invite their athlete sends. Use the email that got the invite.</T> : null}
