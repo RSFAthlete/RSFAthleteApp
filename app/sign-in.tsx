@@ -42,7 +42,7 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: p.bg }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, maxWidth: 480, width: '100%', alignSelf: 'center' }}>
-        <Logo size={28} />
+        <Logo size={30} tagline />
         <View style={{ backgroundColor: p.card, borderRadius: 14, padding: 18, marginTop: 24, marginBottom: 20 }}>
           <T kind="label" style={{ color: brand.orange }}>{title}</T>
           <T style={{ fontFamily: fonts.bodyMedium, fontSize: 26, lineHeight: 31, color: p.ink, marginTop: 8 }}>{line}</T>

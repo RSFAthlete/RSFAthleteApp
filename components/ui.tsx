@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleProp,
@@ -23,12 +24,19 @@ export function usePalette(): Palette {
   return colors[useScheme()];
 }
 
-export function Logo({ size = 20 }: { size?: number }) {
+// Official RSF /Athlete logo (light version: the letters are cut out, so the dark background shows through).
+const logoBox = require('@/assets/images/rsf-logo.png');
+const logoTag = require('@/assets/images/rsf-logo-tag.png');
+
+export function Logo({ size = 20, tagline = false }: { size?: number; tagline?: boolean }) {
+  const height = tagline ? size * 2.6 : size * 1.7;
   return (
-    <View style={[s.logo, { paddingHorizontal: size * 0.55, paddingVertical: size * 0.28 }]} accessibilityLabel="RSF Athlete">
-      <Text style={{ fontFamily: fonts.wordmark, fontSize: size, color: brand.offWhite, letterSpacing: size * 0.12 }}>RSF</Text>
-      <Text style={{ fontFamily: fonts.accent, fontSize: size * 0.62, color: brand.offWhite, marginLeft: size * 0.5 }}>/Athlete</Text>
-    </View>
+    <Image
+      source={tagline ? logoTag : logoBox}
+      accessibilityLabel={tagline ? 'RSF Athlete, mental performance system' : 'RSF Athlete'}
+      style={{ height, width: height * (tagline ? 2296 / 557 : 2296 / 436) }}
+      resizeMode="contain"
+    />
   );
 }
 
@@ -153,7 +161,6 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
 }
 
 const s = StyleSheet.create({
-  logo: { flexDirection: 'row', alignItems: 'baseline', backgroundColor: brand.black, alignSelf: 'flex-start' },
   card: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 10 },
   hero: { backgroundColor: brand.offWhite, borderRadius: 14, padding: 18, marginBottom: 14, overflow: 'hidden' },
   heroTitle: { fontFamily: fonts.bodyMedium, fontSize: 26, lineHeight: 30, color: brand.black, maxWidth: '80%' },
