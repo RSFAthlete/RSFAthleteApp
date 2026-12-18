@@ -73,6 +73,8 @@ function RootNav() {
         <Stack.Screen name="plans" options={{ title: 'Plans' }} />
         <Stack.Screen name="seats" options={{ title: 'Team access' }} />
         <Stack.Screen name="review" options={{ title: 'Year in Review' }} />
+        <Stack.Screen name="org" options={{ title: 'Buy seats' }} />
+        <Stack.Screen name="fundraiser" options={{ title: 'Team fundraiser' }} />
       </Stack>
     </ThemeProvider>
   );

@@ -19,6 +19,8 @@ const items: Record<Role, Item[]> = {
   ],
   coach: [
     { title: 'Team access', sub: 'Seats, team code and invites', href: '/seats', icon: '◉' },
+    { title: 'Buy seats (wholesale)', sub: 'Volume pricing for teams, clubs and schools', href: '/org', icon: '▦' },
+    { title: 'Team fundraiser', sub: 'Your code: families save, your team earns', href: '/fundraiser', icon: '♥' },
     { title: 'Community', sub: 'RSF Coaches', href: '/portal', icon: '◎' },
     { title: 'Coaches toolkit', sub: 'Toolkit and worksheet PDFs', href: '/toolkit', icon: '▤' },
     { title: 'RSF Store', sub: 'Merch for your team', href: '/store', icon: '◆' },
