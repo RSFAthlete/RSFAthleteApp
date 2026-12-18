@@ -6,7 +6,7 @@ import { Button, Input, Row, T, usePalette } from '@/components/ui';
 import { askBot } from '@/lib/bot';
 import { botPrompts } from '@/lib/data';
 import { BotMsg, Role, useStore } from '@/lib/store';
-import { brand, fonts } from '@/lib/theme';
+import { brand, fonts, skyBg } from '@/lib/theme';
 import { Bubble } from '@/app/(tabs)/team';
 
 const greeting: Record<Role, string> = {
@@ -41,7 +41,7 @@ export default function Bot() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: p.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={[{ flex: 1 }, skyBg]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView ref={scroller} contentContainerStyle={{ padding: 16, gap: 8 }} onContentSizeChange={() => scroller.current?.scrollToEnd()}>
         <View style={{ backgroundColor: brand.black, padding: 12, flexDirection: 'row', gap: 10, marginBottom: 6 }}>
           <T kind="kicker" style={{ color: brand.volt }}>RSF Bot</T>

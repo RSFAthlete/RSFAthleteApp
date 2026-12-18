@@ -18,13 +18,25 @@ export const colors = {
     line: '#DDE1DA',
   },
   dark: {
-    bg: '#1A1A19',
-    card: '#262624',
+    bg: '#141416',
+    card: 'rgba(24,24,27,0.78)',
     ink: brand.offWhite,
     mute: '#A9AAA5',
-    line: '#363633',
+    line: 'rgba(255,255,255,0.08)',
   },
 };
+
+// Soft "sky" behind every screen: RSF blue at the top, warming toward orange, settling into near-black.
+export const sky = {
+  top: '#1F3447',
+  gradient: 'linear-gradient(180deg, #1F3447 0%, #33395A 18%, #5B4560 34%, #8E5C55 50%, #6A4436 62%, #26211F 78%, #141416 100%)',
+};
+
+// Rounded, Apple-like geometry.
+export const radius = { card: 24, button: 16, pill: 999 };
+
+// Frosted glass on web (native ignores it and uses the translucent card color).
+export const glass = { backdropFilter: 'blur(20px) saturate(140%)', WebkitBackdropFilter: 'blur(20px) saturate(140%)' } as object;
 
 export type Palette = typeof colors.light;
 
@@ -41,3 +53,6 @@ export const fonts = {
   accent: 'Poppins_800ExtraBold_Italic',
   wordmark: 'Archivo_300Light',
 };
+
+// Full-screen sky background, for screens that don't use <Screen>.
+export const skyBg = { backgroundColor: '#141416', backgroundImage: sky.gradient } as object;

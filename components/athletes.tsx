@@ -4,7 +4,7 @@ import { Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 
 import { T, usePalette } from '@/components/ui';
 import { Athlete, initials, needsCheckIn, status } from '@/lib/team';
-import { brand, fonts } from '@/lib/theme';
+import { brand, fonts, glass, radius } from '@/lib/theme';
 
 // Coach dashboard pieces: rounded dark panels, mono labels, orange for anything that needs the coach.
 
@@ -13,8 +13,8 @@ const avatarColors = ['#3B4A6B', '#6B4E3B', '#3B6B5A', '#5A3B6B', '#6B3B4A', '#4
 export function Panel({ children, style, onPress, tone = 'dark' }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; tone?: 'dark' | 'light' | 'alert' }) {
   const p = usePalette();
   const box: StyleProp<ViewStyle> = [
-    { borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1 },
-    tone === 'light' ? { backgroundColor: brand.offWhite, borderColor: brand.offWhite } : { backgroundColor: p.card, borderColor: tone === 'alert' ? brand.orange : p.card },
+    { borderRadius: radius.card, padding: 18, marginBottom: 12, borderWidth: 1 },
+    tone === 'light' ? { backgroundColor: 'rgba(246,248,245,0.94)', borderColor: 'rgba(255,255,255,0.6)' } : [{ backgroundColor: p.card, borderColor: tone === 'alert' ? brand.orange : p.line }, glass],
     style,
   ];
   if (!onPress) return <View style={box}>{children}</View>;
@@ -192,7 +192,7 @@ export function BigButton({ title, onPress, tone = 'orange', style }: { title: s
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [{ backgroundColor: tone === 'orange' ? brand.orange : p.card, borderRadius: 14, minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, opacity: pressed ? 0.8 : 1 }, style]}>
+      style={({ pressed }) => [{ backgroundColor: tone === 'orange' ? brand.orange : p.card, borderRadius: radius.button, minHeight: 54, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, opacity: pressed ? 0.8 : 1 }, style]}>
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 17, color: tone === 'orange' ? brand.black : p.ink }}>{title}</Text>
     </Pressable>
   );

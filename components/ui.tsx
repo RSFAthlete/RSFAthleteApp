@@ -13,7 +13,7 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { brand, colors, fonts, Palette } from '@/lib/theme';
+import { brand, colors, fonts, glass, Palette, radius, sky } from '@/lib/theme';
 
 // The app uses the dark look everywhere (Matt's reference screens). Light palette kept for printouts and later options.
 export function useScheme(): 'light' | 'dark' {
@@ -42,9 +42,10 @@ export function Logo({ size = 20, tagline = false }: { size?: number; tagline?: 
 
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const p = usePalette();
-  if (!scroll) return <View style={{ flex: 1, backgroundColor: p.bg, padding: 16 }}>{children}</View>;
+  const bg = { backgroundColor: p.bg, backgroundImage: sky.gradient } as ViewStyle;
+  if (!scroll) return <View style={[{ flex: 1, padding: 16, paddingBottom: 110 }, bg]}>{children}</View>;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: p.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: p.bg }} contentContainerStyle={[{ flexGrow: 1, padding: 18, paddingBottom: 120 }, bg]}>
       {children}
     </ScrollView>
   );
@@ -74,7 +75,7 @@ export function Section({ title }: { title: string }) {
 
 export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   const p = usePalette();
-  const box = [s.card, { backgroundColor: p.card, borderColor: p.card }, style];
+  const box = [s.card, { backgroundColor: p.card, borderColor: p.line }, glass, style];
   if (!onPress) return <View style={box}>{children}</View>;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [box, pressed && { opacity: 0.7 }]} accessibilityRole="button">
@@ -161,7 +162,7 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
 }
 
 const s = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 10 },
+  card: { borderWidth: 1, borderRadius: radius.card, padding: 18, marginBottom: 12 },
   hero: { backgroundColor: brand.offWhite, borderRadius: 14, padding: 18, marginBottom: 14, overflow: 'hidden' },
   heroTitle: { fontFamily: fonts.bodyMedium, fontSize: 26, lineHeight: 30, color: brand.black, maxWidth: '80%' },
   asterisk: { position: 'absolute', right: -4, top: -20, fontSize: 110, color: brand.orange, opacity: 0.9, fontFamily: fonts.wordmark },

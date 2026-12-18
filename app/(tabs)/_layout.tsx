@@ -5,7 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { Logo, usePalette } from "@/components/ui";
 import { Role, useStore } from "@/lib/store";
 import { initials } from "@/lib/team";
-import { brand, fonts } from "@/lib/theme";
+import { brand, fonts, glass, sky } from "@/lib/theme";
 
 type Icon = SymbolViewProps["name"];
 const icons: Record<string, Icon> = {
@@ -65,9 +65,24 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: p.ink,
         tabBarInactiveTintColor: p.mute,
-        tabBarStyle: { backgroundColor: p.bg, borderTopColor: p.line },
+        tabBarStyle: {
+          position: "absolute",
+          left: 16,
+          right: 16,
+          bottom: 16,
+          height: 66,
+          paddingTop: 8,
+          paddingBottom: 8,
+          borderRadius: 33,
+          borderTopWidth: 0,
+          borderWidth: 1,
+          borderColor: "rgba(255,255,255,0.08)",
+          backgroundColor: "rgba(28,28,31,0.82)",
+          ...glass,
+        },
+        tabBarItemStyle: { borderRadius: 26 },
         tabBarLabelStyle: { fontFamily: fonts.body, fontSize: 12 },
-        headerStyle: { backgroundColor: p.bg },
+        headerStyle: { backgroundColor: sky.top },
         headerShadowVisible: false,
         headerTitle: () => <Logo size={18} />,
         headerTitleAlign: "left",

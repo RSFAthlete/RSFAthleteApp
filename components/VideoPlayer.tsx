@@ -28,7 +28,7 @@ export function VideoPlayer({ driveId, title, file, onWatched }: { driveId: stri
 
   if (inline && on) {
     return (
-      <View style={{ aspectRatio: 16 / 9, borderRadius: 14, overflow: 'hidden', backgroundColor: '#000', marginBottom: 6 }}>
+      <View style={{ aspectRatio: 16 / 9, borderRadius: 22, overflow: 'hidden', backgroundColor: '#000', marginBottom: 6 }}>
         {file
           ? createElement('video', { src: fileUrl(file), controls: true, autoPlay: true, playsInline: true, title, onEnded: onWatched, style: { width: '100%', height: '100%', backgroundColor: '#000' } })
           : createElement('iframe', { src: drivePreview(driveId), title, allow: 'autoplay; fullscreen', allowFullScreen: true, style: { width: '100%', height: '100%', border: 0 } })}
@@ -37,7 +37,7 @@ export function VideoPlayer({ driveId, title, file, onWatched }: { driveId: stri
   }
 
   const tile = (
-    <View style={{ aspectRatio: 16 / 9, borderRadius: 14, backgroundColor: '#2a2a28', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+    <View style={{ aspectRatio: 16 / 9, borderRadius: 22, backgroundColor: '#2a2a28', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <Text style={{ position: 'absolute', right: -6, top: -30, fontSize: 150, color: brand.orange, opacity: 0.18, fontFamily: fonts.wordmark }}>✱</Text>
       <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontSize: 24, color: brand.black, marginLeft: 4 }}>▶</Text>
