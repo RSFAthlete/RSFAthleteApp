@@ -1,37 +1,51 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { BigButton } from '@/components/athletes';
 import { Input, Logo, Segmented, T, usePalette } from '@/components/ui';
 import { Role, useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
-// Demo sign-in. In production this calls Supabase Auth, and the role comes from the user's profile,
-// so a coach account is created by invite and can't be picked by an athlete.
+// Demo sign-in and sign-up. In production this is Supabase Auth: coach and parent roles come by invite,
+// an athlete under 18 must link a parent (and under 13 needs parental consent before the account opens).
 export default function SignIn() {
   const p = usePalette();
   const { signIn } = useStore();
+  const [mode, setMode] = useState<'in' | 'up'>('in');
   const [role, setRole] = useState<Role>('athlete');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [minor, setMinor] = useState<'yes' | 'no'>('yes');
+  const [parentEmail, setParentEmail] = useState('');
+  const [access, setAccess] = useState<'code' | 'buy'>('code');
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
   const coach = role === 'coach';
   const parent = role === 'parent';
+  const signUp = mode === 'up';
 
   const go = () => {
-    signIn(role, coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles');
-    router.replace('/');
+    if (signUp && role === 'athlete' && minor === 'yes' && !parentEmail.includes('@')) {
+      setError("Athletes under 18 need a parent's email. We'll send them an invite to the parent view.");
+      return;
+    }
+    const fallback = coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles';
+    signIn(role, signUp && name.trim() ? name.trim() : fallback, role === 'athlete' && signUp ? { minor: minor === 'yes', parentEmail: parentEmail.trim(), plan: access === 'code' ? 'team' : 'none' } : undefined);
+    router.replace(signUp && role === 'athlete' && access === 'buy' ? '/plans' : '/');
   };
+
+  const title = coach ? 'Coaches Corner' : parent ? 'Parent view' : 'Athlete-owned · coach-reinforced';
+  const line = coach ? 'See how far your athletes are getting.' : parent ? "Follow your athlete's season." : 'Strength and conditioning for the mind.';
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: p.bg }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, maxWidth: 480, width: '100%', alignSelf: 'center' }}>
         <Logo size={28} />
         <View style={{ backgroundColor: p.card, borderRadius: 14, padding: 18, marginTop: 24, marginBottom: 20 }}>
-          <T kind="label" style={{ color: brand.orange }}>{coach ? 'Coach dashboard' : parent ? 'Parent view' : 'Athlete-owned · coach-reinforced'}</T>
-          <T style={{ fontFamily: fonts.bodyMedium, fontSize: 26, lineHeight: 31, color: p.ink, marginTop: 8 }}>
-            {coach ? 'See how far your athletes are getting.' : parent ? "Follow your athlete's season." : 'Strength and conditioning for the mind.'}
-          </T>
+          <T kind="label" style={{ color: brand.orange }}>{title}</T>
+          <T style={{ fontFamily: fonts.bodyMedium, fontSize: 26, lineHeight: 31, color: p.ink, marginTop: 8 }}>{line}</T>
         </View>
 
         <Segmented<Role>
@@ -41,24 +55,55 @@ export default function SignIn() {
             ['parent', 'Parent'],
           ]}
           value={role}
-          onChange={setRole}
+          onChange={(r) => {
+            setRole(r);
+            setError('');
+          }}
         />
 
-        <View style={{ gap: 10, marginTop: 16 }}>
+        <View style={{ gap: 10, marginTop: 8 }}>
+          {signUp ? (
+            <>
+              <T kind="label">Full name</T>
+              <Input value={name} onChangeText={setName} placeholder="First and last name" accessibilityLabel="Full name" />
+            </>
+          ) : null}
           <T kind="label">Email</T>
           <Input value={email} onChangeText={setEmail} placeholder={coach ? 'coach@school.org' : 'you@email.com'} autoCapitalize="none" keyboardType="email-address" accessibilityLabel="Email" />
           <T kind="label">Password</T>
           <Input value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry accessibilityLabel="Password" onSubmitEditing={go} />
+
+          {signUp && role === 'athlete' ? (
+            <>
+              <T kind="label" style={{ marginTop: 6 }}>Are you under 18?</T>
+              <Segmented options={[['yes', 'Yes'], ['no', 'No, 18+']]} value={minor} onChange={setMinor} />
+              {minor === 'yes' ? (
+                <>
+                  <T kind="label">{"Parent or guardian's email"}</T>
+                  <Input value={parentEmail} onChangeText={(t) => { setParentEmail(t); setError(''); }} placeholder="parent@email.com" autoCapitalize="none" keyboardType="email-address" accessibilityLabel="Parent email" />
+                  <T kind="mute" style={{ fontSize: 12 }}>{"Your parent gets the parent view: your progress and points, never your journal."}</T>
+                </>
+              ) : null}
+              <T kind="label" style={{ marginTop: 6 }}>How are you joining?</T>
+              <Segmented options={[['code', 'Team code'], ['buy', 'Buy my own']]} value={access} onChange={setAccess} />
+              {access === 'code' ? <Input value={code} onChangeText={setCode} placeholder="e.g. RSF-VSOC-24" autoCapitalize="characters" accessibilityLabel="Team code" /> : null}
+            </>
+          ) : null}
+          {signUp && parent ? <T kind="mute" style={{ fontSize: 13 }}>Parents join from the invite their athlete sends. Use the email that got the invite.</T> : null}
+          {signUp && coach ? <T kind="mute" style={{ fontSize: 13 }}>After signing up you can buy team seats and hand them out with a team code.</T> : null}
         </View>
 
-        <BigButton title={coach ? 'Sign in as coach' : parent ? 'Sign in as parent' : 'Sign in'} onPress={go} style={{ marginTop: 18 }} />
-        <T kind="mute" style={{ marginTop: 14, fontSize: 13 }}>
-          {coach
-            ? 'Demo: any email works. Real coach accounts are set up by invite, and coaches only see athletes on their own teams.'
-            : parent
-              ? "Demo: any email works. Parents link to their athlete by invite and see progress, not the athlete's journal."
-              : 'Demo: any email works. Your coach can see your module progress and workouts, not your journal.'}
-          {parent ? '' : coach ? ' You join the RSF Coaches community when you sign up.' : ' You join the RSF Athletes community when you sign up.'}
+        {error ? <T style={{ color: brand.orange, marginTop: 12, fontSize: 14 }}>{error}</T> : null}
+        <BigButton title={signUp ? 'Create account' : coach ? 'Sign in as coach' : parent ? 'Sign in as parent' : 'Sign in'} onPress={go} style={{ marginTop: 18 }} />
+
+        <Pressable onPress={() => { setMode(signUp ? 'in' : 'up'); setError(''); }} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 14, padding: 6 }}>
+          <Text style={{ fontFamily: fonts.bodyMedium, color: p.ink }}>
+            {signUp ? 'Have an account? ' : 'New to RSF Athlete? '}
+            <Text style={{ color: brand.orange }}>{signUp ? 'Sign in' : 'Create an account'}</Text>
+          </Text>
+        </Pressable>
+        <T kind="mute" style={{ marginTop: 10, fontSize: 12, textAlign: 'center' }}>
+          {`Demo: any email works.${parent ? '' : coach ? ' Coaches join the RSF Coaches community.' : ' Athletes join the RSF Athletes community.'}`}
         </T>
       </ScrollView>
     </KeyboardAvoidingView>

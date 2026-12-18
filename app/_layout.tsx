@@ -65,6 +65,9 @@ function RootNav() {
         <Stack.Screen name="workout" options={{ title: '10-minute workout' }} />
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="athlete/[id]" options={{ title: 'Athlete' }} />
+        <Stack.Screen name="store" options={{ title: 'RSF Store' }} />
+        <Stack.Screen name="plans" options={{ title: 'Plans' }} />
+        <Stack.Screen name="seats" options={{ title: 'Team access' }} />
       </Stack>
     </ThemeProvider>
   );

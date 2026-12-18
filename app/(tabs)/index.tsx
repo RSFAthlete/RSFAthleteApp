@@ -9,7 +9,7 @@ import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { driveUrl, introVideos, modules, sampleJournal } from '@/lib/data';
 import { levelFor } from '@/lib/rewards';
 import { dayKey, useStore } from '@/lib/store';
-import { byNeed, coachNotes, finishedModule, roster, team, teamEffort } from '@/lib/team';
+import { byNeed, coachNotes, finishedModule, roster, seats, seatTotal, team, teamEffort } from '@/lib/team';
 import { brand, fonts } from '@/lib/theme';
 import { worksheets } from '@/lib/worksheets';
 
@@ -20,7 +20,7 @@ export default function Home() {
 
 function AthleteHome() {
   const p = usePalette();
-  const { name, progress, doneCount, overallPct, checkIns, todayDone, toggleTask, streak, xp, workouts } = useStore();
+  const { name, progress, doneCount, overallPct, checkIns, todayDone, toggleTask, streak, xp, workouts, plan } = useStore();
   const next = modules.find((m) => (progress[m.id] ?? 0) < 100) ?? modules[modules.length - 1];
   const ws = worksheets[next.id];
   const first = (name || 'Jordan Miles').split(' ')[0];
@@ -53,6 +53,14 @@ function AthleteHome() {
           <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.ink }}>{streak ? `${streak} day check-in streak` : 'New streak starts today'}</Text>
         </Pill>
       </Row>
+
+      {plan === 'none' ? (
+        <Panel tone="alert" onPress={() => router.push('/plans')}>
+          <MonoLabel color={brand.orange}>Module 1 is free</MonoLabel>
+          <T kind="strong" style={{ marginTop: 4 }}>{'Unlock all 8 modules  ›'}</T>
+          <T kind="mute" style={{ fontSize: 13 }}>Buy your own, or enter a team code from your coach.</T>
+        </Panel>
+      ) : null}
 
       <Panel tone="light">
         <Row style={{ alignItems: 'flex-start' }}>
@@ -183,7 +191,7 @@ function CoachHome() {
     <Screen>
       <MonoLabel>{`Coach · ${team.name}`}</MonoLabel>
       <Row style={{ marginTop: 4, marginBottom: 14 }}>
-        <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 30, color: p.ink }}>Dashboard</Text>
+        <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 30, color: p.ink }}>Coaches Corner</Text>
         <View style={{ backgroundColor: p.card, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 }}>
           <MonoLabel color={p.ink}>{`Week ${week} / 8`}</MonoLabel>
         </View>
@@ -245,6 +253,7 @@ function CoachHome() {
         <RosterRow key={a.id} a={a} i={roster.indexOf(a)} nudged={nudged.includes(a.id)} onNudge={() => setNudged([...nudged, a.id])} />
       ))}
       <Button title={`See all ${roster.length} athletes`} variant="ghost" onPress={() => router.push('/athletes')} style={{ borderRadius: 14 }} />
+      <Button title={`Team access · ${seats.filter((x) => x.status === 'Active').length} of ${seatTotal} seats active`} variant="ghost" onPress={() => router.push('/seats')} style={{ borderRadius: 14, marginTop: 8 }} />
       <Button title="Open coaches toolkit" variant="ghost" onPress={() => router.push('/toolkit')} style={{ borderRadius: 14, marginTop: 8 }} />
     </Screen>
   );

@@ -21,6 +21,12 @@ type State = {
   checkIns: string[]; // dates (YYYY-MM-DD) the athlete did their 30-second check-in
   myDay: { date: string; done: string[] }; // today's My Day tasks that are done
   xp: number;
+  journal: Record<string, string>; // date (YYYY-MM-DD) -> entry
+  answers: Record<number, string>; // module id -> worksheet answer
+  cart: Record<string, number>; // store product id -> quantity
+  plan: 'none' | 'individual' | 'team'; // how this account has access
+  minor: boolean; // athletes under 18 get a linked parent view
+  parentEmail: string;
 };
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -67,13 +73,23 @@ const initial: State = {
   checkIns: sampleCheckIns(),
   myDay: { date: '', done: [] },
   xp: 1360,
+  journal: {},
+  answers: {},
+  cart: {},
+  plan: 'team',
+  minor: true,
+  parentEmail: '',
 };
 
-const KEY = 'rsf-state-v6';
+const KEY = 'rsf-state-v7';
 
 type Ctx = State & {
   setRole: (r: Role) => void;
-  signIn: (role: Role, name: string) => void;
+  signIn: (role: Role, name: string, extra?: Partial<Pick<State, 'minor' | 'parentEmail' | 'plan'>>) => void;
+  setJournal: (date: string, text: string) => void;
+  setAnswer: (id: number, text: string) => void;
+  addToCart: (id: string, n?: number) => void;
+  setPlan: (plan: State['plan']) => void;
   signOut: () => void;
   setProgress: (id: number, pct: number) => void;
   addWorkout: (w: Workout) => void;
@@ -120,7 +136,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       overallPct: Math.round(total / modules.length),
       doneCount: modules.filter((m) => (s.progress[m.id] ?? 0) >= 100).length,
       setRole: (role) => set((p) => ({ ...p, role, name: role === p.role ? p.name : '' })),
-      signIn: (role, name) => set((p) => ({ ...p, role, name, signedIn: true })),
+      signIn: (role, name, extra) => set((p) => ({ ...p, ...extra, role, name, signedIn: true })),
+      setJournal: (date, text) => set((p) => ({ ...p, journal: { ...p.journal, [date]: text } })),
+      setAnswer: (id, text) => set((p) => ({ ...p, answers: { ...p.answers, [id]: text } })),
+      addToCart: (id, n = 1) =>
+        set((p) => {
+          const q = Math.max(0, (p.cart[id] ?? 0) + n);
+          const cart = { ...p.cart, [id]: q };
+          if (!q) delete cart[id];
+          return { ...p, cart };
+        }),
+      setPlan: (plan) => set((p) => ({ ...p, plan })),
       signOut: () => set((p) => ({ ...p, signedIn: false })),
       setProgress: (id, pct) => set((p) => ({ ...p, progress: { ...p.progress, [id]: pct } })),
       addWorkout: (w) => set((p) => ({ ...p, workouts: [w, ...p.workouts] })),

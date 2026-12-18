@@ -61,3 +61,14 @@ export const coachNotes: Record<number, { when: string; avoid: string }> = {
   7: { when: 'After film or a tough game.', avoid: 'A long list of fixes. Pick one.' },
   8: { when: 'When you hear negative self-talk.', avoid: 'Arguing with it. Ask for their Power Phrase.' },
 };
+
+// Team seats a coach bought and hands out. Sample data; production uses Stripe (web checkout) + a seats table.
+export type Seat = { name: string; email: string; status: 'Active' | 'Invited' | 'Open'; lastActive?: number };
+export const teamCode = 'RSF-VSOC-24';
+export const seatTotal = 25;
+export const seats: Seat[] = [
+  ...roster.map((a) => ({ name: a.name, email: `${a.name.split(' ')[0].toLowerCase()}@school.org`, status: 'Active' as const, lastActive: a.daysSinceActive })),
+  { name: 'Riley Chen', email: 'riley@school.org', status: 'Invited' },
+  { name: 'Jamal Ortiz', email: 'jamal@school.org', status: 'Invited' },
+  { name: 'Emma Hart', email: 'emma@school.org', status: 'Invited' },
+];

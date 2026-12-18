@@ -13,8 +13,7 @@ import { brand, fonts } from '@/lib/theme';
 export default function ModuleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const m = modules.find((x) => String(x.id) === id);
-  const { progress, setProgress } = useStore();
-  const [reflection, setReflection] = useState('');
+  const { progress, setProgress, answers, setAnswer } = useStore();
   const [checks, setChecks] = useState<Record<number, boolean>>({});
   const p = usePalette();
 
@@ -68,7 +67,8 @@ export default function ModuleScreen() {
               <T style={{ flex: 1 }}>{h}</T>
             </View>
           ))}
-          <Input value={reflection} onChangeText={setReflection} multiline placeholder="Write it here" accessibilityLabel="Worksheet answer" style={{ marginTop: 8 }} />
+          <Input value={answers[m.id] ?? ''} onChangeText={(t) => setAnswer(m.id, t)} multiline placeholder="Write it here" accessibilityLabel="Worksheet answer" style={{ marginTop: 8 }} />
+          <T kind="mute" style={{ fontSize: 12, marginTop: 6 }}>Saved automatically. Only you can see this.</T>
         </Card>
       ) : null}
 

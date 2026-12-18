@@ -7,7 +7,7 @@ import { Role, useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
 export default function Profile() {
-  const { role, setRole, signOut, progress, doneCount, workouts } = useStore();
+  const { role, setRole, signOut, progress, doneCount, workouts, minor, parentEmail, plan } = useStore();
   const athlete = role === 'athlete';
   return (
     <Screen>
@@ -35,6 +35,18 @@ export default function Profile() {
                 <View style={{ flex: 1 }}><Bar pct={progress[m.id] ?? 0} /></View>
               </Row>
             ))}
+          </Card>
+        </>
+      ) : null}
+
+      {athlete ? (
+        <>
+          <Section title="Account" />
+          <Card>
+            <T>{`Plan: ${plan === 'team' ? 'Team seat (Varsity Soccer)' : plan === 'individual' ? 'Individual' : 'Not purchased yet'}`}</T>
+            <T kind="mute" style={{ marginTop: 4 }}>
+              {minor ? `Under 18 · parent view linked${parentEmail ? ` to ${parentEmail}` : ''}` : '18 or older · no parent view'}
+            </T>
           </Card>
         </>
       ) : null}

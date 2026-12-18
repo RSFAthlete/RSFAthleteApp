@@ -12,12 +12,22 @@ import { brand, fonts } from '@/lib/theme';
 // Sample: the parent is linked to Jordan. In production a parent links by an invite from the athlete or coach.
 export function ParentHome() {
   const p = usePalette();
-  const { progress, streak, xp, workouts } = useStore();
+  const { progress, streak, xp, workouts, minor } = useStore();
   const child = 'Jordan';
   const week = (modules.find((m) => (progress[m.id] ?? 0) < 100) ?? modules[7]).id;
   const mod = modules[week - 1];
   const talk = carRide[week];
   const minutes = workouts.slice(0, 7).reduce((a, w) => a + w.minutes, 0);
+
+  if (!minor) {
+    return (
+      <Screen>
+        <MonoLabel>Parent view</MonoLabel>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 28, color: p.ink, marginTop: 4, marginBottom: 10 }}>Parent view is off</Text>
+        <T kind="mute">{`${child} is 18 or older, so the parent view isn't linked. It's only for athletes under 18.`}</T>
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

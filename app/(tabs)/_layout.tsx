@@ -25,13 +25,15 @@ const icons: Record<string, Icon> = {
   },
   athletes: { ios: "chart.bar", android: "leaderboard", web: "leaderboard" },
   rewards: { ios: "gift", android: "redeem", web: "redeem" },
+  journal: { ios: "square.and.pencil", android: "edit_note", web: "edit_note" },
+  more: { ios: "line.3.horizontal", android: "menu", web: "menu" },
 };
 
-// Which tabs each role sees. The RSF Bot opens from the header on every screen. Coaches reach modules and the toolkit from the dashboard.
+// Which tabs each role sees. The RSF Bot opens from the header on every screen. Everything else is under More.
 const visible: Record<Role, string[]> = {
-  athlete: ["index", "modules", "team", "rewards", "portal"],
-  coach: ["index", "athletes", "team", "portal"],
-  parent: ["index", "modules", "portal"],
+  athlete: ["index", "modules", "journal", "team", "more"],
+  coach: ["index", "athletes", "team", "more"],
+  parent: ["index", "modules", "more"],
 };
 const fallbackName: Record<Role, string> = {
   athlete: "Jordan Miles",
@@ -128,7 +130,7 @@ export default function TabLayout() {
       {tab(
         "index",
         role === "coach"
-          ? "Dashboard"
+          ? "Corner"
           : role === "parent"
             ? "Overview"
             : "Home",
@@ -137,9 +139,11 @@ export default function TabLayout() {
       {tab("modules", role === "parent" ? "Parent modules" : "Modules")}
       {tab("team", role === "coach" ? "Messages" : "Team")}
       {tab("bot", "RSF Bot")}
+      {tab("journal", "Journal")}
       {tab("rewards", "Rewards")}
       {tab("training", "Training")}
       {tab("portal", "Community")}
+      {tab("more", "More")}
     </Tabs>
   );
 }
