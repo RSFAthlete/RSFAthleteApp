@@ -288,9 +288,9 @@ function CoachHome() {
             <T kind="mute" style={{ fontSize: 12 }}>{`${BLOCK_SEATS} seats for ${money(BLOCK_PRICE)}`}</T>
           </Panel>
           <Panel onPress={() => router.push('/fundraiser')} style={{ flex: 1, marginBottom: 0 }}>
-            <MonoLabel color={brand.volt}>Fundraiser</MonoLabel>
+            <MonoLabel color={brand.volt}>Team discount</MonoLabel>
             <T kind="strong" style={{ marginTop: 4 }}>{'Team code  ›'}</T>
-            <T kind="mute" style={{ fontSize: 12 }}>Team earns 20%</T>
+            <T kind="mute" style={{ fontSize: 12 }}>20% off for teams of 11+</T>
           </Panel>
         </View>
       )}

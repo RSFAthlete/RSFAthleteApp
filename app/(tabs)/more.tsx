@@ -21,7 +21,7 @@ const items: Record<Role, Item[]> = {
     { title: 'Team access', sub: 'Seats, team code and invites', href: '/seats', icon: '◉' },
     { title: 'Buy seats (wholesale)', sub: '50 seats for $3,000', href: '/org', icon: '▦' },
     { title: 'Partner program', sub: 'For independent mental performance coaches', href: '/partner', icon: '✱' },
-    { title: 'Team fundraiser', sub: 'Your code: your team earns 20% of every sale', href: '/fundraiser', icon: '♥' },
+    { title: 'Team code', sub: 'Teams of 11+: families get 20% off', href: '/fundraiser', icon: '♥' },
     { title: 'Community', sub: 'RSF Coaches', href: '/portal', icon: '◎' },
     { title: 'Coaches toolkit', sub: 'Toolkit and worksheet PDFs', href: '/toolkit', icon: '▤' },
     { title: 'RSF Store', sub: 'Merch for your team', href: '/store', icon: '◆' },

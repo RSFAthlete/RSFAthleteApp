@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { BigButton, MonoLabel, Panel } from '@/components/athletes';
 import { Input, Row, Screen, T, usePalette } from '@/components/ui';
 import { plans } from '@/lib/plans';
-import { findCode, INDIVIDUAL_PRICE, money, priceWithCode, shareOf, TEAM_MIN } from '@/lib/pricing';
+import { findCode, INDIVIDUAL_PRICE, money, priceWithCode } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
 import { brand, fonts } from '@/lib/theme';
 
@@ -59,7 +59,7 @@ export default function Plans() {
                 {team ? (
                   <View style={{ borderRadius: 12, padding: 10, marginTop: 8, backgroundColor: 'rgba(202,214,50,0.16)' }}>
                     <T kind="strong" style={{ fontSize: 14 }}>{`${team.team} · ${team.coach}`}</T>
-                    <T style={{ fontSize: 13 }}>{`${money(shareOf(team))} of your ${money(priceWithCode(team))} goes to ${team.payee} as a team fundraiser once ${TEAM_MIN} athletes from the team join.`}</T>
+                    <T style={{ fontSize: 13 }}>{`Team discount: ${team.discountPct}% off at checkout.`}</T>
                   </View>
                 ) : code.trim().length >= 4 ? (
                   <T kind="mute" style={{ fontSize: 13, marginTop: 6 }}>We do not know that code. Check with your coach. Try VSOC24 in the demo.</T>
@@ -93,8 +93,8 @@ export default function Plans() {
       ) : null}
       {role === 'coach' ? (
         <Panel onPress={() => router.push('/fundraiser')} tone="light">
-          <MonoLabel color={brand.orange}>Team fundraiser</MonoLabel>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 18, color: brand.black, marginTop: 4 }}>{'Families buy with your code, your team earns 20%  ›'}</Text>
+          <MonoLabel color={brand.orange}>Team discount</MonoLabel>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 18, color: brand.black, marginTop: 4 }}>{'Teams of 11+: families get 20% off with your code  ›'}</Text>
         </Panel>
       ) : null}
       <T kind="mute" style={{ fontSize: 12 }}>Demo only: no payment is taken.</T>

@@ -1,15 +1,14 @@
-// Pricing model (Matt, 2026-12-18). Athletes and parents only ever see $239.
+// Pricing model (Matt, 2026-12-18). Athletes and parents see $239, or $191.20 with a team code.
 // 1) Individuals: $239 for the full program.
-// 2) Independent teams of 11 or more: families pay the same $239 with the team's code, and 20% ($47.80) goes back
-//    to that team as a fundraiser once 11 athletes have joined.
+// 2) Independent teams of 11 or more: a batch discount. Each family enters the team code at checkout and pays
+//    20% off ($191.20). No money goes back to the team or coach.
 // 3) Wholesale (facilities, organizations, independent coaches): $3,000 per 50 seats ($60 a seat). They charge
 //    their athletes whatever they want, or include RSF in their own coaching. Their athletes join with a code.
-// Payments would run through Stripe on the web; team shares are paid out with Stripe Connect to the team or
-// booster club (never to a coach personally). Nothing here charges money yet.
+// Payments would run through Stripe on the web. Nothing here charges money yet.
 
 export const INDIVIDUAL_PRICE = 239; // the only price an athlete or parent sees
-export const TEAM_SHARE_PCT = 20; // of a family's $239, back to the team that shared its code
-export const TEAM_MIN = 11; // the team share starts once this many athletes have joined with the code (counts all of them)
+export const TEAM_DISCOUNT_PCT = 20; // off $239 at checkout with a team code
+export const TEAM_MIN = 11; // team codes are for teams of 11 or more athletes
 export const BLOCK_SEATS = 50;
 export const BLOCK_PRICE = 3000; // wholesale, facilities and independent coaches
 export const SEAT_PRICE = BLOCK_PRICE / BLOCK_SEATS; // $60
@@ -19,14 +18,14 @@ export type TeamCode = {
   team: string;
   coach: string;
   payee: string; // who receives the team share: the team account or booster club
-  discountPct: number; // off the family's price (0: families pay the full $239)
-  sharePct: number; // of what the family paid, to the payee
+  discountPct: number; // off the family's price at checkout
+  sharePct: number; // of what the family paid, to the payee (0: no team payouts in the current model)
 };
 
 export const teamCodes: TeamCode[] = [
-  { code: 'VSOC24', team: 'Varsity Soccer', coach: 'Coach Davis', payee: 'Lincoln HS Athletic Boosters', discountPct: 0, sharePct: TEAM_SHARE_PCT },
-  { code: 'LHSBB', team: 'Lincoln HS Basketball', coach: 'Coach Reyes', payee: 'Lincoln HS Athletic Boosters', discountPct: 0, sharePct: TEAM_SHARE_PCT },
-  { code: 'FCU12', team: 'FC United U12', coach: 'Coach Park', payee: 'FC United Club', discountPct: 0, sharePct: TEAM_SHARE_PCT },
+  { code: 'VSOC24', team: 'Varsity Soccer', coach: 'Coach Davis', payee: 'Lincoln HS Athletic Boosters', discountPct: TEAM_DISCOUNT_PCT, sharePct: 0 },
+  { code: 'LHSBB', team: 'Lincoln HS Basketball', coach: 'Coach Reyes', payee: 'Lincoln HS Athletic Boosters', discountPct: TEAM_DISCOUNT_PCT, sharePct: 0 },
+  { code: 'FCU12', team: 'FC United U12', coach: 'Coach Park', payee: 'FC United Club', discountPct: TEAM_DISCOUNT_PCT, sharePct: 0 },
 ];
 
 export const findCode = (c: string) => teamCodes.find((t) => t.code === c.trim().toUpperCase().replace(/^RSF-?/, '').replace(/[^A-Z0-9]/g, ''));

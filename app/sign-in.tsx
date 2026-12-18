@@ -36,7 +36,7 @@ export default function SignIn() {
 
   const demo = () => {
     const fallback = partner ? 'Alex Rivera' : coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles';
-    // A team fundraiser code still means buying the $239 program (the team gets 20%); any other code is a wholesale seat.
+    // A team code means checking out at 20% off ($191.20); any other code is a wholesale seat already paid for.
     const fundraiser = signUp && role === 'athlete' && access === 'code' ? findCode(code) : undefined;
     const covered = access === 'code' && !fundraiser;
     signIn(role, signUp && name.trim() ? name.trim() : fallback, role === 'athlete' && signUp ? { minor: minor === 'yes', parentEmail: parentEmail.trim(), plan: covered ? 'team' : 'none' } : { partner });

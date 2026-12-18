@@ -1,17 +1,17 @@
--- Team codes with a revenue share, individual orders, payouts, and wholesale seat blocks.
+-- Team codes (a 20% batch discount for teams of 11+), individual orders, payouts (unused for now), and wholesale seat blocks.
 -- NOT APPLIED YET: payments need a Stripe account first. Rows are written by server functions
 -- (Stripe webhooks), never directly by the app, so signed-in users only get read access to their own rows.
 
--- A team's code: families get a discount, the team's payee (team or booster club) gets a share.
+-- A team's code: families get 20% off at checkout. share_pct stays 0 (no team payouts in the current pricing).
 create table public.team_codes (
   code text primary key check (code ~ '^[A-Z0-9]{4,12}$'),
   team_id uuid references public.teams on delete cascade,
   coach_id uuid references public.profiles on delete set null,
   payee_name text not null,                     -- e.g. 'Lincoln HS Athletic Boosters' (never the coach personally)
   stripe_account_id text,                       -- the payee's Stripe Connect account, once onboarded
-  discount_pct smallint not null default 0 check (discount_pct between 0 and 50),
-  share_pct smallint not null default 20 check (share_pct between 0 and 50),
-  min_athletes smallint not null default 11,      -- the share starts once this many athletes join (then counts all of them)
+  discount_pct smallint not null default 20 check (discount_pct between 0 and 50),
+  share_pct smallint not null default 0 check (share_pct between 0 and 50),
+  min_athletes smallint not null default 11,      -- team codes are issued to teams of this many athletes or more
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
