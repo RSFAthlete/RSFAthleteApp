@@ -56,6 +56,16 @@ function AthleteHome() {
         </Pill>
       </Row>
 
+      {introWatched ? null : (
+        <>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginBottom: 10 }}>Start here</Text>
+          <VideoPlayer driveId={introVideo.driveVideoId} file={introVideo.videoFile} title={introVideo.title} onWatched={() => setIntroWatched(true)} />
+          <Pressable onPress={() => setIntroWatched(true)} accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 4, marginBottom: 12 }}>
+            <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.mute }}>Watched it? Move to Modules ›</Text>
+          </Pressable>
+        </>
+      )}
+
       {plan === 'none' ? (
         <Panel tone="alert" onPress={() => router.push('/plans')}>
           <MonoLabel color={brand.orange}>Module 1 is free</MonoLabel>
@@ -149,15 +159,6 @@ function AthleteHome() {
         })}
       </Panel>
 
-      {introWatched ? null : (
-        <>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 18, marginBottom: 10 }}>Start here</Text>
-          <VideoPlayer driveId={introVideo.driveVideoId} file={introVideo.videoFile} title={introVideo.title} onWatched={() => setIntroWatched(true)} />
-          <Pressable onPress={() => setIntroWatched(true)} accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 4, marginBottom: 6 }}>
-            <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.mute }}>Watched it? Move to Modules ›</Text>
-          </Pressable>
-        </>
-      )}
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 12, marginBottom: 10 }}>Journal</Text>
       {sampleJournal.map((j) => (
