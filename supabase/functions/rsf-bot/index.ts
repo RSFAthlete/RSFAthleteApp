@@ -41,6 +41,8 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  // No Claude key yet: tell the app, which shows "coming soon" instead of an error.
+  if (!Deno.env.get('ANTHROPIC_API_KEY')) return Response.json({ error: 'not_configured' }, { status: 503, headers: cors });
   try {
     const { role, messages, context } = (await req.json()) as { role: 'athlete' | 'coach' | 'parent'; messages: Msg[]; context?: string };
     const history = (messages ?? [])

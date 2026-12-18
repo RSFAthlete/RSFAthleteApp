@@ -1,3 +1,5 @@
+import { functionHeaders, functionUrl } from './backend';
+import { backendOn } from './config';
 import { supabase } from './supabase';
 import { fields, worksheets, type Entry, type EntryValue } from './worksheets';
 
@@ -107,15 +109,13 @@ export async function shrinkPhoto(file: Blob, max = 1100): Promise<{ blob: Blob;
 
 // Read a handwritten sheet. Live app: the read-worksheet edge function. Preview: the page's Claude access.
 export async function readSheet(module: number, photo: { blob: Blob; dataUrl: string }): Promise<SheetResult> {
-  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-  const anon = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-  if (url && anon) {
-    const res = await fetch(`${url}/functions/v1/read-worksheet`, {
+  if (backendOn) {
+    const res = await fetch(functionUrl('read-worksheet'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${anon}`, apikey: anon },
+      headers: await functionHeaders(),
       body: JSON.stringify({ prompt: sheetPrompt(module), image: photo.dataUrl }),
     });
-    if (!res.ok) throw new Error(res.status === 429 ? 'rate_limited' : 'failed');
+    if (!res.ok) throw new Error(res.status === 429 ? 'rate_limited' : 'not_connected');
     return parseSheet(module, ((await res.json()) as { text: string }).text);
   }
   const sample = await previewSample();

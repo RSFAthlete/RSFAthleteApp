@@ -1,14 +1,14 @@
-import type { BotMsg, Role } from './store';
+import { functionHeaders, functionUrl } from './backend';
 import { AUDIENCE, SYSTEM } from './botPrompt';
+import { backendOn } from './config';
+import type { BotMsg, Role } from './store';
 
 // The RSF Bot runs server-side (supabase/functions/rsf-bot) so the Claude API key
-// never ships inside the app. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.
-// With no server set up, the web build can still answer when it runs as a Claude artifact
-// (the preview), through the page's "sample" capability.
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anon = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// never ships inside the app. In demo mode (the Claude preview) it answers through the page's "sample" capability.
+export const botConfigured = backendOn;
 
-export const botConfigured = Boolean(url && anon);
+// Shown when the server has no Claude key yet (or is down): a friendly note, never an error.
+export const BOT_SOON = 'The RSF Bot is coming soon. Until then, try your module cue, or ask your coach.';
 
 type Sample = (input: BotMsg[], opts?: { cache?: boolean; onText?: (u: { text: string }) => void }) => Promise<{ text: string }>;
 let samplePromise: Promise<Sample | null> | null = null;
@@ -40,13 +40,18 @@ export async function askBot(role: Role, messages: BotMsg[], opts?: { context?: 
       return 'Something went wrong. Try again.';
     }
   }
-  const res = await fetch(`${url}/functions/v1/rsf-bot`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${anon}`, apikey: anon! },
-    body: JSON.stringify({ role, messages, context: opts?.context }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(functionUrl('rsf-bot'), {
+      method: 'POST',
+      headers: await functionHeaders(),
+      body: JSON.stringify({ role, messages, context: opts?.context }),
+    });
+  } catch {
+    return BOT_SOON;
+  }
   if (res.status === 429) return 'Lots of questions right now. Take a centering breath and try again in a minute.';
-  if (!res.ok) return 'Something went wrong. Try again.';
+  if (!res.ok) return BOT_SOON;
   const data = (await res.json()) as { text?: string };
   return data.text ?? 'Something went wrong. Try again.';
 }

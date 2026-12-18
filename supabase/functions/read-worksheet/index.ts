@@ -13,6 +13,8 @@ const cors = {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  // No Claude key yet: tell the app, which shows "coming soon" instead of an error.
+  if (!Deno.env.get('ANTHROPIC_API_KEY')) return Response.json({ error: 'not_configured' }, { status: 503, headers: cors });
   try {
     const { prompt, image } = (await req.json()) as { prompt: string; image: string };
     const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/.exec(image ?? '');

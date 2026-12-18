@@ -103,7 +103,7 @@ export function WorksheetForm({ module }: { module: number }) {
         msg === "rate_limited"
           ? "Lots of uploads right now. Try again in a minute, or type your answers."
           : msg === "not_connected"
-            ? "Reading photos is not connected here. Your photo is attached. Type your answers below."
+            ? "Reading handwriting is coming soon. Your photo is attached to this entry. Type your answers below."
             : "We couldn't read that photo. Try a brighter, flatter photo, or type your answers.",
       );
     }

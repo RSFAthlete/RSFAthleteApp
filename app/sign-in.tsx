@@ -4,14 +4,17 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 
 import { BigButton } from '@/components/athletes';
 import { Input, Logo, Segmented, T, usePalette } from '@/components/ui';
+import { loadSaved, signInReal, signUpReal } from '@/lib/backend';
+import { backendOn } from '@/lib/config';
 import { Role, useStore } from '@/lib/store';
 import { brand, fonts, skyBgFor } from '@/lib/theme';
 
-// Demo sign-in and sign-up. In production this is Supabase Auth: coach and parent roles come by invite,
-// an athlete under 18 must link a parent (and under 13 needs parental consent before the account opens).
+// Sign-in and sign-up with Supabase Auth (real accounts), plus "Explore the demo" with sample data.
+// An athlete under 18 must give a parent's email (and under 13 needs parental consent before launch).
+// Before launch: coach and parent roles should come by seat purchase or invite, not self-selection.
 export default function SignIn() {
   const p = usePalette();
-  const { signIn } = useStore();
+  const { signIn, hydrate } = useStore();
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [role, setRole] = useState<Role>('athlete');
   const [name, setName] = useState('');
@@ -22,18 +25,50 @@ export default function SignIn() {
   const [access, setAccess] = useState<'code' | 'buy'>('code');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [busy, setBusy] = useState(false);
   const coach = role === 'coach';
   const parent = role === 'parent';
   const signUp = mode === 'up';
 
-  const go = () => {
+  const demo = () => {
+    const fallback = coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles';
+    signIn(role, signUp && name.trim() ? name.trim() : fallback, role === 'athlete' && signUp ? { minor: minor === 'yes', parentEmail: parentEmail.trim(), plan: access === 'code' ? 'team' : 'none' } : undefined);
+    router.replace(signUp && role === 'athlete' && access === 'buy' ? '/plans' : '/');
+  };
+
+  const go = async () => {
+    setError('');
+    setInfo('');
     if (signUp && role === 'athlete' && minor === 'yes' && !parentEmail.includes('@')) {
       setError("Athletes under 18 need a parent's email. We'll send them an invite to the parent view.");
       return;
     }
-    const fallback = coach ? 'Coach Davis' : parent ? 'Pat Miles' : 'Jordan Miles';
-    signIn(role, signUp && name.trim() ? name.trim() : fallback, role === 'athlete' && signUp ? { minor: minor === 'yes', parentEmail: parentEmail.trim(), plan: access === 'code' ? 'team' : 'none' } : undefined);
-    router.replace(signUp && role === 'athlete' && access === 'buy' ? '/plans' : '/');
+    if (!backendOn) return demo();
+    if (!email.includes('@')) return setError('Enter your email.');
+    if (password.length < 8) return setError('Use a password with at least 8 characters.');
+    if (signUp && !name.trim()) return setError('Enter your first and last name.');
+    setBusy(true);
+    try {
+      if (signUp) {
+        const { needsConfirm } = await signUpReal(email, password, { full_name: name.trim(), role, ...(role === 'athlete' && minor === 'yes' ? { parent_email: parentEmail.trim() } : {}) });
+        if (needsConfirm) {
+          setMode('in');
+          setInfo(`Almost there. We sent a link to ${email.trim()}. Tap it to confirm your email, then sign in here.`);
+          return;
+        }
+      }
+      const prof = await signInReal(email, password);
+      const saved = await loadSaved();
+      // A real account starts from its own saved data, not the demo's sample history.
+      hydrate({ progress: saved?.progress ?? {}, entries: saved?.entries ?? [], checkIns: [], xp: 0, journal: {}, workouts: [], myDay: { date: '', done: [] }, cart: {}, minor: role === 'athlete' && signUp ? minor === 'yes' : false, parentEmail: signUp ? parentEmail.trim() : '', plan: signUp && role === 'athlete' && access === 'buy' ? 'none' : 'team' });
+      signIn(prof.role, prof.full_name);
+      router.replace(signUp && prof.role === 'athlete' && access === 'buy' ? '/plans' : '/');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const title = coach ? 'Coaches Corner' : parent ? 'Parent view' : 'Athlete-owned · coach-reinforced';
@@ -94,7 +129,8 @@ export default function SignIn() {
         </View>
 
         {error ? <T style={{ color: brand.orange, marginTop: 12, fontSize: 14 }}>{error}</T> : null}
-        <BigButton title={signUp ? 'Create account' : coach ? 'Sign in as coach' : parent ? 'Sign in as parent' : 'Sign in'} onPress={go} style={{ marginTop: 18 }} />
+        {info ? <T style={{ color: brand.volt, marginTop: 12, fontSize: 14 }}>{info}</T> : null}
+        <BigButton title={busy ? 'One moment…' : signUp ? 'Create account' : 'Sign in'} onPress={busy ? () => {} : go} style={{ marginTop: 18 }} />
 
         <Pressable onPress={() => { setMode(signUp ? 'in' : 'up'); setError(''); }} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 14, padding: 6 }}>
           <Text style={{ fontFamily: fonts.bodyMedium, color: p.ink }}>
@@ -102,8 +138,13 @@ export default function SignIn() {
             <Text style={{ color: brand.orange }}>{signUp ? 'Sign in' : 'Create an account'}</Text>
           </Text>
         </Pressable>
+        {backendOn ? (
+          <Pressable onPress={demo} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 6, padding: 6 }}>
+            <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.mute }}>{`Explore the ${coach ? 'coach' : parent ? 'parent' : 'athlete'} demo with sample data ›`}</Text>
+          </Pressable>
+        ) : null}
         <T kind="mute" style={{ marginTop: 10, fontSize: 12, textAlign: 'center' }}>
-          {`Demo: any email works.${parent ? '' : coach ? ' Coaches join the RSF Coaches community.' : ' Athletes join the RSF Athletes community.'}`}
+          {`${backendOn ? '' : 'Demo: any email works. '}${parent ? 'Parents see progress, never journals.' : coach ? 'Coaches join the RSF Coaches community.' : 'Athletes join the RSF Athletes community.'}`}
         </T>
       </ScrollView>
     </KeyboardAvoidingView>

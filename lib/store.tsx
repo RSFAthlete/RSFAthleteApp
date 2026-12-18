@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 import { modules } from './data';
+import { saveProgressRemote, signOutReal } from './backend';
 import { saveEntryRemote } from './entries';
 import type { Entry } from './worksheets';
 
@@ -99,6 +100,7 @@ type Ctx = State & {
   setIntroWatched: (v: boolean) => void;
   addEntry: (e: Omit<Entry, 'id' | 'date'>) => Entry;
   signOut: () => void;
+  hydrate: (s: Partial<State>) => void; // replace parts of the state, e.g. with a real account's saved data
   setProgress: (id: number, pct: number) => void;
   addWorkout: (w: Workout) => void;
   sendTeamMessage: (text: string) => void;
@@ -162,8 +164,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         saveEntryRemote(entry);
         return entry;
       },
-      signOut: () => set((p) => ({ ...p, signedIn: false })),
-      setProgress: (id, pct) => set((p) => ({ ...p, progress: { ...p.progress, [id]: pct } })),
+      signOut: () => {
+        signOutReal();
+        set((p) => ({ ...p, signedIn: false }));
+      },
+      hydrate: (next) => set((p) => ({ ...p, ...next })),
+      setProgress: (id, pct) => {
+        saveProgressRemote(id, pct);
+        set((p) => ({ ...p, progress: { ...p.progress, [id]: pct } }));
+      },
       addWorkout: (w) => set((p) => ({ ...p, workouts: [w, ...p.workouts] })),
       sendTeamMessage: (text) => set((p) => ({ ...p, teamChat: [...p.teamChat, { from: 'You', text, mine: true }] })),
       addPost: (text) =>
