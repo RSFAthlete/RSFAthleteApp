@@ -25,10 +25,12 @@ export const modules: Module[] = [
   { id: 8, title: 'Self Talk', summary: 'I am the player I say I am.', driveVideoId: '1gmNw12Hr7LkkfRdMNrhcmw4mV_A7Bhnc' },
 ];
 
-export const introVideos: { title: string; driveVideoId: string; videoFile?: string }[] = [
-  { title: 'Introduction', driveVideoId: '16UOL11bN0m5yru078_hhTD1n4D5vyEbM', videoFile: 'videos/intro.mp4' },
-  { title: 'Welcome to RSF Athlete', driveVideoId: '1nI3ZedXiCWkO8rDfwMZc-sQAaaSaWiGC' },
-];
+// The "Start here" video. Shown on Home until the athlete has watched it, then at the top of Modules.
+export const introVideo: { title: string; driveVideoId: string; videoFile?: string } = {
+  title: 'Introduction',
+  driveVideoId: '16UOL11bN0m5yru078_hhTD1n4D5vyEbM',
+  videoFile: 'videos/intro.mp4',
+};
 
 export const driveUrl = (id: string) => `https://drive.google.com/file/d/${id}/view`;
 export const drivePreview = (id: string) => `https://drive.google.com/file/d/${id}/preview`;

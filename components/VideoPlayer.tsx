@@ -20,7 +20,8 @@ const fileUrl = (file: string) => {
   }
 };
 
-export function VideoPlayer({ driveId, title, file }: { driveId: string; title: string; file?: string }) {
+// onWatched: called once the video has played to the end (inline), or when it is opened outside the app.
+export function VideoPlayer({ driveId, title, file, onWatched }: { driveId: string; title: string; file?: string; onWatched?: () => void }) {
   const [on, setOn] = useState(false);
   const web = Platform.OS === 'web';
   const inline = web && (!!file || !isFramed());
@@ -29,7 +30,7 @@ export function VideoPlayer({ driveId, title, file }: { driveId: string; title: 
     return (
       <View style={{ aspectRatio: 16 / 9, borderRadius: 14, overflow: 'hidden', backgroundColor: '#000', marginBottom: 6 }}>
         {file
-          ? createElement('video', { src: fileUrl(file), controls: true, autoPlay: true, playsInline: true, title, style: { width: '100%', height: '100%', backgroundColor: '#000' } })
+          ? createElement('video', { src: fileUrl(file), controls: true, autoPlay: true, playsInline: true, title, onEnded: onWatched, style: { width: '100%', height: '100%', backgroundColor: '#000' } })
           : createElement('iframe', { src: drivePreview(driveId), title, allow: 'autoplay; fullscreen', allowFullScreen: true, style: { width: '100%', height: '100%', border: 0 } })}
       </View>
     );
@@ -52,7 +53,7 @@ export function VideoPlayer({ driveId, title, file }: { driveId: string; title: 
           {tile}
         </Pressable>
       ) : (
-        <ExtLink url={driveUrl(driveId)} label={`Play ${title} video`}>
+        <ExtLink url={driveUrl(driveId)} label={`Play ${title} video`} onOpen={onWatched}>
           {tile}
         </ExtLink>
       )}

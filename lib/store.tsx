@@ -27,6 +27,7 @@ type State = {
   plan: 'none' | 'individual' | 'team'; // how this account has access
   minor: boolean; // athletes under 18 get a linked parent view
   parentEmail: string;
+  introWatched: boolean; // watched the Introduction video (it then moves from Home to Modules)
 };
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -79,6 +80,7 @@ const initial: State = {
   plan: 'team',
   minor: true,
   parentEmail: '',
+  introWatched: false,
 };
 
 const KEY = 'rsf-state-v7';
@@ -90,6 +92,7 @@ type Ctx = State & {
   setAnswer: (id: number, text: string) => void;
   addToCart: (id: string, n?: number) => void;
   setPlan: (plan: State['plan']) => void;
+  setIntroWatched: (v: boolean) => void;
   signOut: () => void;
   setProgress: (id: number, pct: number) => void;
   addWorkout: (w: Workout) => void;
@@ -147,6 +150,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return { ...p, cart };
         }),
       setPlan: (plan) => set((p) => ({ ...p, plan })),
+      setIntroWatched: (introWatched) => set((p) => ({ ...p, introWatched })),
       signOut: () => set((p) => ({ ...p, signedIn: false })),
       setProgress: (id, pct) => set((p) => ({ ...p, progress: { ...p.progress, [id]: pct } })),
       addWorkout: (w) => set((p) => ({ ...p, workouts: [w, ...p.workouts] })),

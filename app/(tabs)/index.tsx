@@ -8,7 +8,7 @@ import { BriefingChat } from '@/components/BriefingChat';
 import { ParentHome } from '@/components/parent';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { Button, Input, Row, Screen, T, usePalette } from '@/components/ui';
-import { driveUrl, introVideos, modules, sampleJournal } from '@/lib/data';
+import { introVideo, modules, sampleJournal } from '@/lib/data';
 import { levelFor } from '@/lib/rewards';
 import { dayKey, useStore } from '@/lib/store';
 import { byNeed, coachNotes, finishedModule, roster, seats, seatTotal, team, teamEffort } from '@/lib/team';
@@ -22,7 +22,7 @@ export default function Home() {
 
 function AthleteHome() {
   const p = usePalette();
-  const { name, progress, doneCount, overallPct, checkIns, todayDone, toggleTask, streak, xp, workouts, plan } = useStore();
+  const { name, progress, doneCount, overallPct, checkIns, todayDone, toggleTask, streak, xp, workouts, plan, introWatched, setIntroWatched } = useStore();
   const next = modules.find((m) => (progress[m.id] ?? 0) < 100) ?? modules[modules.length - 1];
   const ws = worksheets[next.id];
   const first = (name || 'Jordan Miles').split(' ')[0];
@@ -149,20 +149,14 @@ function AthleteHome() {
         })}
       </Panel>
 
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 18, marginBottom: 10 }}>Start here</Text>
-      {introVideos.map((v) =>
-        v.videoFile ? (
-          <VideoPlayer key={v.title} driveId={v.driveVideoId} file={v.videoFile} title={v.title} />
-        ) : (
-          <Panel key={v.title} onPress={() => openLink(driveUrl(v.driveVideoId))}>
-            <Row>
-              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: brand.black }}>▶</Text>
-              </View>
-              <T kind="strong" style={{ flex: 1 }}>{v.title}</T>
-            </Row>
-          </Panel>
-        ),
+      {introWatched ? null : (
+        <>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 18, marginBottom: 10 }}>Start here</Text>
+          <VideoPlayer driveId={introVideo.driveVideoId} file={introVideo.videoFile} title={introVideo.title} onWatched={() => setIntroWatched(true)} />
+          <Pressable onPress={() => setIntroWatched(true)} accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 4, marginBottom: 6 }}>
+            <Text style={{ fontFamily: fonts.body, fontSize: 13, color: p.mute }}>Watched it? Move to Modules ›</Text>
+          </Pressable>
+        </>
       )}
 
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 20, color: p.ink, marginTop: 12, marginBottom: 10 }}>Journal</Text>
